@@ -1,0 +1,21 @@
+  200/200 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:11:45 0:00:00
+
+refspatial-bench • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│    200 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │   200 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 11m 49s
+Results written to jobs/full-oracle-v3/result.json
+Inspect results by running `harbor view jobs`
+Share results by running `harbor upload jobs/full-oracle-v3`
+
