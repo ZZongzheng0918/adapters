@@ -1,216 +1,206 @@
-## RefSpatial-Bench → Harbor Adapter
-
-**Notice:**
-1. This is the template file for harbor adapter README. Please follow this structure and fill the contents and/or replace parts if necessary. If a prior version of the adapter code and README exists (i.e., under the `terminal-bench` repo), you could reuse some sections, but make sure they align with the new requirements and commands.
-2. Make sure your default task preparation dir is `datasets/refspatial-bench` instead of other default paths like `tasks/refspatial-bench`. If the prior version is using a different path, please update it accordingly.
-3. Read and understand our tutorial before you go — [agent version](https://www.harborframework.com/docs/datasets/adapters) or [human version](https://www.harborframework.com/docs/datasets/adapters-human).
+# RefSpatial-Bench → Harbor Adapter
 
 ## Overview
 
-Describe at a high level what RefSpatial-Bench evaluates. Include:
-- Task types, domains, languages, dataset size/splits
-- Provenance (paper/repo), licensing notes, known constraints
-- Any differences from similarly named benchmarks
-- Explicitly state how many tasks are in this adapter and how that number is derived from the source benchmark
-- Briefly mention the main modifications for adaptation (e.g., prompt changes for agents vs. LLMs, excluded tasks and reasons)
+Can a model locate an object described by a person in a cluttered indoor photograph, or identify an available spot where an object can be placed? This adapter converts all 200 English-language examples from [BAAI/RefSpatial-Bench](https://huggingface.co/datasets/BAAI/RefSpatial-Bench) into individual Harbor tasks. Each task provides a referring expression and a single RGB image. The model predicts image coordinates, which an independent verifier evaluates against the original annotation.
+
+| Task | Count | What counts as a hit | In the Unseen slice |
+|---|---:|---|---:|
+| Location | 100 | A point on the requested object | 21 |
+| Placement | 100 | A point inside a valid free region | 56 |
+| **Total** | **200** | | **77** |
+
+All 77 Unseen examples are also present in either Location or Placement. To identify these overlapping examples, the adapter matches the image, mask, object, prompt, answer instructions and reasoning depth. Unseen membership is stored in the task metadata, ensuring that every example is counted exactly once in the full benchmark score.
+
+[Adapter PR #94](https://github.com/harbor-index/adapters/pull/94) · [Dataset PR #360](https://github.com/harbor-framework/harbor-datasets/pull/360) · [Parity PR #354](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/354) · [Experiment records](https://huggingface.co/datasets/Zzz0918/refspatial-bench-parity-experiments/tree/c2d4def68ef6d610a796a660518f7c1bade2363a/adapters/refspatial-bench)
 
 ## What is RefSpatial-Bench?
 
-Write a short paragraph explaining the original benchmark, goals, and audience. Link to the paper and/or site. Clarify scoring/metrics used in the original.
+Developed by the [RoboRefer authors](https://arxiv.org/abs/2506.04308), RefSpatial-Bench evaluates spatial reasoning in scenes with multiple objects or regions that may partially satisfy a description. Questions span one to five reasoning steps. For example, Location 000 requires the model to identify an orange box, whereas Placement 001 asks it to find available space on the second shelf of a wooden shelving unit. Simply pointing to the shelving unit is insufficient to show that the chosen location is free.
+
+The expected answer is a list of normalized `(x, y)` coordinate pairs. On a 640 × 480 image, for example, `[(0.5, 0.25)]` corresponds to pixel `(320, 120)`. A prediction is considered a hit if the original mask has a positive value at that pixel. A single-point prediction receives a reward of either 0 or 1; if two out of three predicted points fall within the mask, the reward is 2/3. The final benchmark score is the arithmetic mean of the individual task rewards, regardless of how many points each task response contains.
 
 ## Adapter Features
 
-Bullet the notable features your adapter implements. Examples to tailor/remove:
-- Automatic repo/data management (clone, cache, cleanup)
-- Comprehensive task generation (schema extraction, solution validation, id mapping)
-- Dockerized environments; language/toolchain support
-- Evaluation specifics (pytest, judge, diff checks, speedups, resource limits)
-- Prompt adaptations vs. the original harness (if any)
+- **Reproducible inputs.** At [dataset revision `5cb4c34`](https://huggingface.co/datasets/BAAI/RefSpatial-Bench/tree/5cb4c34a36c09962442fc5b76e2e462b75008329), the [generator](src/refspatial_bench/adapter.py) verifies all three Parquet files using their SHA-256 digests. The source PNG or JPEG bytes are retained without modification, and task IDs are constructed from the source split and the zero-padded row ID.
+- **Separate grading.** The agent is given the scene and brief instructions specifying the input and output paths, while the target mask is kept in the verifier image. Networking is disabled in both containers. The declared artifact, `/workspace/answer.txt`, is transferred to the verifier by the host.
+- **Reference and negative controls.** The Oracle outputs the normalized coordinates of the center of a labeled pixel, whereas the no-op agent produces no answer. Together, these controls validate the artifact path and both endpoints of the reward scale.
+- **One shared model client.** The [Harbor agent](parity/ds_harbor.py) loads the image and processes the file instruction, forwarding the original prompt and answer suffix to the [same request builder](parity/ds_point.py) as RoboRefer. Communication with the model provider occurs exclusively on the host.
 
 ## Generated Task Structure
 
-Show the on-disk layout produced by this adapter. Replace or extend as needed:
-```
-refspatial-bench/
-├── {task_id}/
-│   ├── task.toml                 # Task configuration
-│   ├── instruction.md            # Task instructions for the agent
-│   ├── environment/              # Container definition
-│   │   └── Dockerfile
-│   ├── solution/                 # Oracle/golden solution (optional if original benchmark doesn't have one)
-│   │   └── solve.sh
-│   └── tests/                    # Test assets and scripts
-│       └── test.sh               # Test execution script
-```
+The directory tree below illustrates the first Location task. If the source image is a JPEG, it is stored as `scene.jpg`. In Harbor, this task is identified as `baai/refspatial-bench-location-000`.
 
-And make sure your adapter code has a task-template directory that includes these files, even if they are empty or dummy. The adapter reads from the `task-template/` directory to replace/add contents and generate task directories correspondingly.
-
-The adapter is scaffolded as a Python package via `uv init --package`. A typical adapter code directory looks as follows:
-```
-adapters/refspatial-bench/
-├── README.md
-├── adapter_metadata.json
-├── parity_experiment.json
-├── pyproject.toml
-└── src/refspatial_bench/
-    ├── __init__.py
-    ├── adapter.py
-    ├── main.py
-    └── task-template/
-        ├── task.toml
-        ├── instruction.md
-        ├── environment/
-        │   └── Dockerfile
-        ├── solution/
-        │   └── solve.sh
-        └── tests/
-            └── test.sh
+```text
+refspatial-bench-location-000/
+├── task.toml
+├── instruction.md
+├── environment/
+│   ├── Dockerfile
+│   └── scene.png
+├── solution/
+│   ├── solve.sh
+│   └── point.txt
+└── tests/
+    ├── Dockerfile
+    ├── grade.py
+    ├── target.bin
+    └── test.sh
 ```
 
-> **Note:** `adapter.py` should define a `<Benchmark>Adapter` class with a `run()` method if possible; `main.py` constructs the adapter and calls `run()` through the standard CLI flags.
-
+The source ID, split, reasoning step count and Unseen flag are stored in `task.toml`. To evaluate a response, the [verifier](src/refspatial_bench/task-template/tests/grade.py) obtains the image width and height from `target.bin` and decompresses the binary mask. The numeric reward is then saved by `test.sh` to `/logs/verifier/reward.txt`.
 
 ## Run Evaluation / Harness
-Harbor Registry & Datasets makes running adapter evaluation easy and flexible.
 
-### Running with Datasets Registry
-
- Simply run
+Execute the following Bash commands from `src/refspatial-bench` within the adapters repository, after configuring the host environment using the [installation steps](#installation--prerequisites). Since these commands operate on local task directories, they can be run before the dataset is published to the registry.
 
 ```bash
-# Use oracle agent (reference solution)
-uv run harbor run -d refspatial-bench
+refspatial-bench --output-dir datasets/refspatial-bench
+refspatial-bench --split parity --output-dir datasets/refspatial-parity
 
-# Use your specified agent and model
-uv run harbor run -d refspatial-bench -a <agent_name> -m "<model_name>"
-```
-from the harbor root to evaluate on the entire dataset.
-
-> [For adapter creators]: You will need to (1) upload the prepared task directories to https://github.com/laude-institute/harbor-datasets (2) Add your dataset entries to [registry.json](../../../registry.json) following a similar format as others. Only after all the PRs are merged, can you run the above scripts (otherwise the datasets are not yet registered). At development time, use the scripts below to run experiments.
-
-However, if you choose to prepare the task directories locally and/or with custom versions/subsets for evaluation, you may either use `harbor run` or `harbor trial`. Instructions for using the adapter code to prepare task directories are provided in the [Usage](#usage-create-task-directories) session.
-
-### Using Job Configurations
-The example configuration file(s) for the adapter is provided under `harbor/adapters/refspatial-bench`. You may either use `-c path/to/configuration.yaml` or `-p path/to/dataset` to run evaluation on the entire benchmark after preparing the task directories locally.
-
-> [For adapter creators]: Please specify the file(s), e.g., `run_refspatial-bench.yaml`, `run_refspatial-bench-python.yaml` for subsets/versions. Examples of config yaml can be seen from [harbor/examples/configs](../../../examples/configs/).
-
-```bash
-# From the repository root
-# Run a job with the default adapter configuration
-uv run harbor run -c adapters/refspatial-bench/run_refspatial-bench.yaml -a <agent_name> -m "<model_name>"
-
-# Or run a job without configuration yaml but instead with locally prepared dataset path
-uv run harbor run -p datasets/refspatial-bench -a <agent_name> -m "<model_name>"
-
-# Resume a previously started job
-uv run harbor job resume -p /path/to/jobs/directory
+harbor run -p datasets/refspatial-bench -a oracle -n 12 -k 1 --max-retries 0
+harbor run -p datasets/refspatial-parity -a nop -n 5 -k 1 --max-retries 0
 ```
 
-Results are saved in the `jobs/` directory by default (configurable via `jobs_dir` in the YAML config).
+For an individual task, use `harbor trial start -p datasets/refspatial-bench/refspatial-bench-location-000 -a oracle`. Review the job summary in `jobs/` together with the trial's `verifier/reward.txt`, paying attention to both the reward and the exception count.
 
-### Running Individual Trial
+| Control | Evaluated tasks | Mean reward | Exceptions | Retries |
+|---|---:|---:|---:|---:|
+| Oracle | 200 | 1.000 | 0 | 0 |
+| No-op | 20 | 0.000 | 0 | 0 |
 
-For quick testing or debugging a single task:
-
-```bash
-# Run a single task with oracle (pre-written solution)
-uv run harbor trial start -p datasets/refspatial-bench/<task_id>
-
-# Run a single task with a specific agent and model
-uv run harbor trial start -p datasets/refspatial-bench/<task_id> -a <agent_name> -m "<model_name>"
-```
-
-Trial outputs are saved in the `trials/` directory by default (configurable via `--trials-dir`).
-
+[Oracle result JSON](https://github.com/ZZongzheng0918/adapters/blob/d57954734e7c98c519def5022bbc2e776d554b69/oracle-results.json) · [Terminal capture](https://raw.githubusercontent.com/ZZongzheng0918/adapters/d57954734e7c98c519def5022bbc2e776d554b69/oracle-terminal.png) · [Control summary](https://huggingface.co/datasets/Zzz0918/refspatial-bench-parity-experiments/blob/c2d4def68ef6d610a796a660518f7c1bade2363a/adapters/refspatial-bench/audit/harbor-verified.json)
 
 ## Usage: Create Task Directories
 
+By default, `refspatial-bench` uses `--split full` and `--output-dir datasets/refspatial-bench`, with the output path resolved relative to the current directory. On the initial run, source files are downloaded to `~/.cache/refspatial-bench/<dataset-revision>/`. To use another verified cache, specify `--cache-dir`.
+
+| `--split` | Tasks | Selection |
+|---|---:|---|
+| `full` | 200 | Both primary splits |
+| `location` | 100 | Object locations |
+| `placement` | 100 | Free placement regions |
+| `unseen` | 77 | Overlapping diagnostic slice |
+| `parity` | 20 | Fixed sample used in the paired runs |
+
 ```bash
-cd adapters/refspatial-bench
-uv run refspatial-bench --output-dir ../../datasets/refspatial-bench
+refspatial-bench --split placement --limit 3 --output-dir datasets/placement-preview
+refspatial-bench --output-dir datasets/two-tasks \
+  --task-ids refspatial-bench-location-000 refspatial-bench-placement-001
 ```
 
-Available flags:
-- `--output-dir` — Directory to write generated tasks (defaults to `datasets/refspatial-bench` at the repo root)
-- `--limit` — Generate only the first N tasks
-- `--overwrite` — Overwrite existing tasks
-- `--task-ids` — Only generate specific task IDs
-
-Tasks are written to `datasets/refspatial-bench/` with one directory per task. Each task follows the structure shown in ["Generated Task Structure"](#generated-task-structure) above.
+Use `--task-ids` to select task directory names within the chosen split, or `--limit` to retain the first matching tasks in stable ID order. Each split should have its own output directory. Because `--overwrite` replaces only matching generated tasks without removing other directories, generating a sample in a directory that previously contained the full dataset may leave unrelated tasks in the evaluation.
 
 ## Comparison with Original Benchmark (Parity)
 
-Summarize how you validated fidelity to the original benchmark. Include a small table of headline metrics and a pointer to `parity_experiment.json`. Report each score as **mean ± sample SEM**.
+The paired evaluation examines two aspects of parity: whether both implementations assign identical rewards to the same response, and how closely their scores align when model calls are made independently.
+
+**Fixed answers.** The rewards produced by the two graders matched for every one of the 120 formal responses. A supplementary [offline audit](https://huggingface.co/datasets/Zzz0918/refspatial-bench-parity-experiments/blob/c2d4def68ef6d610a796a660518f7c1bade2363a/adapters/refspatial-bench/audit/offline-audit.json) tested ten inputs for each of the 200 tasks, covering malformed responses, duplicate points, out-of-bounds predictions and rectangles. Agreement was observed in all 2,000 comparisons.
+
+**Independent calls.** Both implementations evaluated the same 20 tasks in three separate runs. On a 0–1 scale, the reported scores are the mean ± sample standard error computed from the three run means.
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
-|-------|-------|--------|------------------|--------------|------------------------------|----------------------------|
-| \<agent\>@\<agent_version\> | \<model\> | \<metric\> | \<n\> | \<size\> | \<x% ± y%\> | \<x% ± y%\> |
+|---|---|---|---:|---|---:|---:|
+| deepseek-point@1.0.0 | deepseek-flash | mean point accuracy | 3 | 20 / 200 (10%) | 0.311667 ± 0.010929 | 0.322222 ± 0.047222 |
 
-If there's a prior version parity experiment done in `terminal-bench`:
-- If your parity for Harbor is a direct comparison to the original benchmark (which we recommend if claude-4.5-haiku is easily supported), then you may only include these scores and do not need to include the `terminal-bench` parity.
-- However, if you are comparing to `terminal-bench` adapters, then please include both parity scores to show that "original <--> terminal bench adapter" and then "terminal bench adapter <--> harbor adapter".
+| Run | RoboRefer | Harbor | Pairs with different rewards |
+|---|---:|---:|---:|
+| 1 | 0.320000 | 0.275000 | 5 / 20 |
+| 2 | 0.290000 | 0.416667 | 5 / 20 |
+| 3 | 0.325000 | 0.275000 | 3 / 20 |
 
-Reproduction requirements and steps (mandatory):
-- Which repo/fork and commit to use for the original benchmark; which scripts/commands to run; any env variables needed
-- Which commands to run in Harbor to reproduce adapter-side results:
-  ```bash
-  uv run harbor run -c adapters/refspatial-bench/run_refspatial-bench.yaml -a <agent> -m "<model>"
-  ```
-- How to interpret the results/scores; if metrics are non-trivial, briefly explain their computation
+The observed score ranges overlap between 0.290 and 0.325, satisfying the [Harbor Index parity criterion](https://www.harbor-index.org/contribute). Across the three paired run means, the mean squared difference is 0.00685648. Request bodies matched exactly in all 60 pairs. Despite this, independently generated responses yielded different rewards in 13 pairs spanning eight tasks, with RoboRefer achieving the higher reward in six pairs and Harbor in seven. Most of the run-to-run variability comes from the second Harbor run.
+
+[Machine-readable results](parity_experiment.json) · [Run summaries](https://huggingface.co/datasets/Zzz0918/refspatial-bench-parity-experiments/tree/c2d4def68ef6d610a796a660518f7c1bade2363a/adapters/refspatial-bench/results_collection) · [Per-task disagreements](https://huggingface.co/datasets/Zzz0918/refspatial-bench-parity-experiments/blob/c2d4def68ef6d610a796a660518f7c1bade2363a/adapters/refspatial-bench/audit/disagreements.json) · [Trial records](https://huggingface.co/datasets/Zzz0918/refspatial-bench-parity-experiments/blob/c2d4def68ef6d610a796a660518f7c1bade2363a/adapters/refspatial-bench/audit/trials.csv)
+
+### Task selection and settings
+
+Before any inference takes place, the [sampling function](src/refspatial_bench/adapter.py) determines a fixed sample. Tasks are stratified by split, reasoning depth and Unseen membership, with each quota filled in ascending order of the SHA-256 hash of the task ID. The resulting sample includes 10 Location and 10 Placement tasks. For reasoning depths one through five, the respective counts are 3, 8, 6, 2 and 1. Of the 20 selected tasks, eight are also part of Unseen.
+
+During the pilot, each implementation ran one task at each reasoning depth once. The resulting ten responses are not included in the table. For every formal run, both implementations obtained new model responses for the entire 20-task sample, including the five pilot tasks.
+
+The two runners accessed the [official DeepSeek API](https://api-docs.deepseek.com/guides/vision/) on 2026-12-13 (Beijing time). Requests consisted of the original text and a single image with `detail=original`, without any additional system message or tools. The client used a single turn with thinking disabled, temperature 0, a maximum output length of 128 tokens, a 90-second HTTP timeout and no automatic retries. At the time of evaluation, DeepSeek [listed](https://api-docs.deepseek.com/quick_start/pricing/) `deepseek-flash` as DeepSeek-V4.1-Flash-1017, while the response reported the rolling alias.
+
+### Reproduce both sides
+
+Using `git show`, the [preparation script](parity/prepare.py) retrieves the unmodified [RoboRefer evaluation code](https://github.com/Zhoues/RoboRefer/tree/d97a995ad28376720a4c8beb64915c58ed16c844/Evaluation). On the original side, the runner invokes `eval_task` with the shared model callback and subsequently applies `text2pts` and `compute_accuracy`. On the Harbor side, the generated tasks are executed via `ds_harbor:DeepSeekPoint`. The [collector](parity/ds_eval.py) validates response identities and request hashes, as well as both scoring paths.
+
+With the environment activated, execute the commands below. Network access is required for preparation when the cache is empty, but the audit itself makes no model calls.
+
+```bash
+export REFSPATIAL_WORK="$(mktemp -d)"
+git clone --filter=blob:none https://github.com/Zhoues/RoboRefer.git "$REFSPATIAL_WORK/RoboRefer"
+git -C "$REFSPATIAL_WORK/RoboRefer" checkout --detach d97a995ad28376720a4c8beb64915c58ed16c844
+python parity/prepare.py --roborefer "$REFSPATIAL_WORK/RoboRefer" --work "$REFSPATIAL_WORK"
+bash parity/run.sh audit
+```
+
+**The following steps make paid API calls.** Store the API key in the host shell and review the pilot results before proceeding with the three formal runs. Each invocation launches both implementations and gathers the resulting outputs.
+
+```bash
+read -rsp "DeepSeek API key " DEEPSEEK_API_KEY
+export DEEPSEEK_API_KEY
+bash parity/run.sh pilot
+cat "$REFSPATIAL_WORK/runs/pilot/comparison.json"
+```
+
+```bash
+bash parity/run.sh r1 && bash parity/run.sh r2 && bash parity/run.sh r3
+unset DEEPSEEK_API_KEY
+```
+
+For every stage, the comparison results can be found in `runs/<stage>/comparison.json` under `REFSPATIAL_WORK`. Outputs from the original implementation are stored in `runs/<stage>/original/`, while Harbor trial records are located in `jobs/deepseek-<stage>/`. As the shared results repository exceeded its file-count limit, the [official parity PR](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/354) provides a link to a [pinned mirror](https://huggingface.co/datasets/Zzz0918/refspatial-bench-parity-experiments/tree/c2d4def68ef6d610a796a660518f7c1bade2363a/adapters/refspatial-bench).
 
 ## Notes & Caveats
 
-Call out known limitations, failing instances, large downloads, platform caveats, time/memory constraints, or evaluation differences vs. the original benchmark.
+- The paired evaluation results apply only to the fixed 20-task sample; the complete 200-task evaluation was performed with the Oracle. As specified in the [dataset card](https://huggingface.co/datasets/BAAI/RefSpatial-Bench), Unseen is intended to assess generalization after training on RefSpatial. We do not report a separate DeepSeek score for this slice.
+- Coordinate tuples are extracted from the entire model response, meaning that coordinates appearing in explanatory text may also influence the reward. If at least one coordinate contains a decimal point, both coordinates are treated as normalized and scaled by the image width and height. A pair of integers is interpreted directly as pixel coordinates. Points outside the image bounds are treated as misses.
+- Four-number tuples are also recognized as rectangles by the upstream parser. The verifier counts the equivalent half-open pixel region without allocating an array of the size specified in the response. Reversed rectangles receive a reward of zero. The upstream implementation may skip a record if a parsing exception occurs.
+- A reward of zero is assigned when the answer is missing, is a symlink, contains invalid UTF-8 or exceeds 64 KiB. The time limits are 60 seconds for the verifier and 300 seconds for the agent. Infrastructure failures are logged separately.
+- The output token limit was reached by six formal responses: four from RoboRefer and two from Harbor. All six could be parsed and were evaluated as returned. The underlying model associated with the provider's alias may change, and using temperature zero did not ensure identical responses.
+- Evaluation was carried out using local Docker and an API account funded by the contributor. Based on the [recorded token counts](https://huggingface.co/datasets/Zzz0918/refspatial-bench-parity-experiments/blob/c2d4def68ef6d610a796a660518f7c1bade2363a/adapters/refspatial-bench/audit/summary.json) and the published off-peak rates, the estimated cost is CNY 0.04405 for the 120 formal calls, or CNY 0.04861 when the pilot is included.
 
 ## Installation / Prerequisites
 
-Adapters are managed as standalone uv Python packages. You can add or remove dependencies using `uv add` / `uv remove` from the adapter directory:
+Python 3.11 or later is supported by the generator. The setup below uses Python 3.12 along with Git, Bash and [uv](https://docs.astral.sh/uv/). Harbor trials require a running Docker instance, but neither task generation nor scoring requires a GPU. A DeepSeek API key is needed only for the paired model evaluations.
+
+Starting at the root of the adapters repository, create an isolated environment. Continue with the remaining commands in the package directory without switching shells.
 
 ```bash
-cd adapters/refspatial-bench
-uv add datasets  # add a dependency
-uv remove datasets  # remove a dependency
+cd src/refspatial-bench
+uv venv --python 3.12 .venv-eval
+source .venv-eval/bin/activate
+uv pip install -e . "harbor==0.21.0" numpy tqdm
+python -m unittest discover -s tests -v
 ```
 
-List environment setup specific to this adapter (edit as needed):
-- Docker installed and running
-- Harbor installed and working (see main repository README)
-- Python environment with dependencies:
-  ```bash
-  cd adapters/refspatial-bench
-  uv sync
-  ```
-- Dataset-specific steps (e.g., creds, downloads):
-  - API keys for agents/models (export as environment variables)
-  - Large docker images, toolchains, or dataset downloads
-  - Any benchmark-specific dependencies
+If only task generation is needed, use `uv sync --frozen` and then `uv run --frozen refspatial-bench --help` to rely on the adapter's lockfile. The software versions used in the published evaluation are documented in the [runtime record](https://huggingface.co/datasets/Zzz0918/refspatial-bench-parity-experiments/blob/c2d4def68ef6d610a796a660518f7c1bade2363a/adapters/refspatial-bench/audit/runtime.json). The installation commands above bring the upstream and Harbor dependencies together in a single environment.
 
 ## Troubleshooting
 
-List frequent issues and fixes (docker cleanup, timeouts, flaky tests, etc.).
+| Symptom | What to check |
+|---|---|
+| Source checksum mismatch | Verify the pinned dataset revision and the specified file. Before modifying any hashes, try regenerating with a new `--cache-dir`. |
+| The output path already exists | Use a new output directory, or specify `--overwrite` for tasks already generated by this adapter. |
+| The Oracle fails or the no-op agent scores above zero | Review the trial exception, the answer transferred to the verifier and the resulting reward. Verify that the agent and verifier are running in isolated environments. |
+| The request audit fails | Check that the task IDs, source image bytes and prompt suffix match. Before issuing paid requests, rebuild both task sets in a new `REFSPATIAL_WORK`. |
+| A paid stage stops | Check `logs/`, the request ledger under `runs/<stage>/requests/` and the model provider's status. Existing stages cannot be overwritten by the runner. Requests that time out may still incur charges. |
 
 ## Citation
 
-Provide BibTeX or links to cite the original benchmark (and this adapter if desired):
+Both the [source code](https://github.com/Zhoues/RoboRefer) and the [benchmark data](https://huggingface.co/datasets/BAAI/RefSpatial-Bench) are released under the Apache-2.0 license. If you use RefSpatial-Bench, please cite the corresponding [NeurIPS 2025 paper](https://proceedings.neurips.cc/paper_files/paper/2025/hash/29416b66c2149872b9d1415a3fd2c5e0-Abstract-Conference.html).
+
 ```bibtex
-@article{<key>,
-  title={<benchmark_name>: <paper title>},
-  author={<authors>},
-  year={<year>},
-  url={<paper_or_repo_url>}
+@inproceedings{zhou2025roborefer,
+  title     = {{RoboRefer}: Towards Spatial Referring with Reasoning in Vision-Language Models for Robotics},
+  author    = {Zhou, Enshen and An, Jingkun and Chi, Cheng and Han, Yi and Rong, Shanyu and Zhang, Chi and Wang, Pengwei and Wang, Zhongyuan and Huang, Tiejun and Sheng, Lu and Zhang, Shanghang},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {38},
+  year      = {2025},
+  doi       = {10.52202/085713-0957}
 }
 ```
 
 ## Authors & Contributions
-This adapter is developed and maintained by [<your_name>](mailto:<your_email>) from the Harbor team.
 
-**Issues and Contributions:**
-- Submit Issues and Pull Requests to the main repository
-- Follow the project's coding style and commit guidelines
-
-## Acknowledgement
-
-If you used API keys provided via [adapters/parity_api_instructions.md](../parity_api_instructions.md) for running parity experiments, please include the following acknowledgement:
-
-> API inference compute for running parity tests is generously supported by [2077AI](https://www.2077ai.com/) (https://www.2077ai.com/).
+RefSpatial-Bench, its annotations and its original evaluation code were developed by the RoboRefer authors. For [Harbor Index](https://www.harbor-index.org/contribute), [Zongzheng Zhang](mailto:zzongzheng0918@gmail.com) contributed the Harbor task generator, isolated verifier, reference solutions and paired evaluation.
