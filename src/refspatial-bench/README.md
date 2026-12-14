@@ -58,16 +58,20 @@ Execute the following Bash commands from `src/refspatial-bench` within the adapt
 refspatial-bench --output-dir datasets/refspatial-bench
 refspatial-bench --split parity --output-dir datasets/refspatial-parity
 
-harbor run -p datasets/refspatial-bench -a oracle -n 12 -k 1 --max-retries 0
-harbor run -p datasets/refspatial-parity -a nop -n 5 -k 1 --max-retries 0
+harbor run -p datasets/refspatial-bench -a oracle -n 8 -k 1 --max-retries 0
+harbor run -p datasets/refspatial-parity -a nop -n 2 -k 1 --max-retries 0
 ```
 
 For an individual task, use `harbor trial start -p datasets/refspatial-bench/refspatial-bench-location-000 -a oracle`. Review the job summary in `jobs/` together with the trial's `verifier/reward.txt`, paying attention to both the reward and the exception count.
+
+On 2026-12-14, we reran both controls at adapter commit `d2147ec` using [Harbor 0.28.0](https://github.com/harbor-framework/harbor/releases/tag/v0.28.0) and Docker 27.5.1. The separate verifier awarded 1 on all 200 Oracle tasks and 0 on the same 20 no-op tasks used in the original evaluation. The table reports the two complete runs. An earlier attempt exhausted the host's Docker network address pools, so we lowered concurrency and reran both sets in full.
 
 | Control | Evaluated tasks | Mean reward | Exceptions | Retries |
 |---|---:|---:|---:|---:|
 | Oracle | 200 | 1.000 | 0 | 0 |
 | No-op | 20 | 0.000 | 0 | 0 |
+
+The linked records document the original controls on Harbor 0.21.0, which gave the same results. The paired model evaluation also used Harbor 0.21.0.
 
 [Oracle result JSON](https://github.com/ZZongzheng0918/adapters/blob/d57954734e7c98c519def5022bbc2e776d554b69/oracle-results.json) · [Terminal capture](https://raw.githubusercontent.com/ZZongzheng0918/adapters/d57954734e7c98c519def5022bbc2e776d554b69/oracle-terminal.png) · [Control summary](https://huggingface.co/datasets/Zzz0918/refspatial-bench-parity-experiments/blob/c2d4def68ef6d610a796a660518f7c1bade2363a/adapters/refspatial-bench/audit/harbor-verified.json)
 
@@ -119,7 +123,7 @@ Before any inference takes place, the [sampling function](src/refspatial_bench/a
 
 During the pilot, each implementation ran one task at each reasoning depth once. The resulting ten responses are not included in the table. For every formal run, both implementations obtained new model responses for the entire 20-task sample, including the five pilot tasks.
 
-The two runners accessed the [official DeepSeek API](https://api-docs.deepseek.com/guides/vision/) on 2026-12-13 (Beijing time). Requests consisted of the original text and a single image with `detail=original`, without any additional system message or tools. The client used a single turn with thinking disabled, temperature 0, a maximum output length of 128 tokens, a 90-second HTTP timeout and no automatic retries. At the time of evaluation, DeepSeek [listed](https://api-docs.deepseek.com/quick_start/pricing/) `deepseek-flash` as DeepSeek-V4.1-Flash-1017, while the response reported the rolling alias.
+The two runners accessed the [official DeepSeek API](https://api-docs.deepseek.com/guides/vision/) on 2026-12-13 (Beijing time). Requests consisted of the original text and a single image with `detail=original`, without any additional system message or tools. The client used a single turn with thinking disabled, temperature 0, a maximum output length of 128 tokens, a 90-second HTTP timeout and no automatic retries. `deepseek-flash` is a floating alias. On 2026-12-13 it [mapped to DeepSeek-V4.1-Flash-1017](https://api-docs.deepseek.com/quick_start/pricing/). The API returned the alias, and the snapshot cannot be pinned.
 
 ### Reproduce both sides
 
@@ -164,15 +168,17 @@ For every stage, the comparison results can be found in `runs/<stage>/comparison
 
 Python 3.11 or later is supported by the generator. The setup below uses Python 3.12 along with Git, Bash and [uv](https://docs.astral.sh/uv/). Harbor trials require a running Docker instance, but neither task generation nor scoring requires a GPU. A DeepSeek API key is needed only for the paired model evaluations.
 
-Starting at the root of the adapters repository, create an isolated environment. Continue with the remaining commands in the package directory without switching shells.
+For the current Oracle and no-op controls, create an isolated environment from the root of the adapters repository. Continue with the remaining commands in the package directory without switching shells.
 
 ```bash
 cd src/refspatial-bench
 uv venv --python 3.12 .venv-eval
 source .venv-eval/bin/activate
-uv pip install -e . "harbor==0.21.0" numpy tqdm
+uv pip install -e . "harbor==0.28.0" numpy tqdm
 python -m unittest discover -s tests -v
 ```
+
+To reproduce the original controls or the published paired model evaluation, use a fresh environment and substitute `harbor==0.21.0` in the installation command above.
 
 If only task generation is needed, use `uv sync --frozen` and then `uv run --frozen refspatial-bench --help` to rely on the adapter's lockfile. The software versions used in the published evaluation are documented in the [runtime record](https://huggingface.co/datasets/Zzz0918/refspatial-bench-parity-experiments/blob/c2d4def68ef6d610a796a660518f7c1bade2363a/adapters/refspatial-bench/audit/runtime.json). The installation commands above bring the upstream and Harbor dependencies together in a single environment.
 
