@@ -127,6 +127,8 @@ bash reproduce.sh harbor r2
 
 For the original arm, [native.py](src/roboescape/native.py) communicates with the upstream `roboescape.serve` process running in a fresh container and obtains the prompt and action budget from the upstream planner. The Harbor arm uses Harbor to load [agent.py](src/roboescape/agent.py) and execute each task's `tests/test.sh`. The two arms share [controller.py](src/roboescape/controller.py). Outputs are organized under `runs/<round>/<side>/`. For analysis, read the original `result.json` and each Harbor trial's `verifier/metrics.json`, including attempts that failed to escape. Restrict the formal analysis to the complete `r1` and `r2` groups. The round-level arrays are stored in [parity_experiment.json](parity_experiment.json).
 
+[Adapter PR](https://github.com/harbor-index/adapters/pull/104) · [Dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/367) · [Parity PR](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/364) · [Reproduction fork](https://github.com/ZZongzheng0918/RoboEscape/tree/5a90b9b26ae3d3a1977f8da676a9152cf2fe70d1/harbor_parity)
+
 ## Notes & Caveats
 
 - **Trace checks.** When applied to the same 30 completed traces, the two scorers returned identical escape and progress values, including for the 10 pilot attempts. Verification used the action sequence recorded for each individual trace. Independent live executions may nevertheless produce different trajectories. An additional check against 100 released Sol verdicts is not included in the comparison.
