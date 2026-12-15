@@ -1,15 +1,19 @@
 """Run with python -m unittest discover -s tests in the adapter environment."""
 
+import asyncio
 import hashlib
 import json
+import runpy
+import sys
 import tempfile
 import tomllib
+import types
 import unittest
 from collections import Counter
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
-from roboescape.adapter import RoboEscapeAdapter, selected
+from roboescape.adapter import SHELL_GUIDE, RoboEscapeAdapter, selected
 from roboescape.budget import BudgetStop, Ledger
 from roboescape.controller import SCHEMAS, drive, motor_task, packet, tool_result
 
@@ -58,14 +62,30 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual(config["metadata"]["robot_budget"], row["budget"])
             self.assertFalse(config["environment"]["allow_internet"])
             self.assertNotIn(
-                "BoardController", (task / "solution/solve.sh").read_text()
+                "BoardController", (task / "solution/controller.sh").read_text()
             )
             self.assertEqual(
                 (task / "instruction.md").read_bytes(),
-                motor_task(row["budget"]).encode(),
+                (motor_task(row["budget"]) + SHELL_GUIDE).encode(),
             )
             score = task / "tests" / "score.py"
             compile(score.read_text(), str(score), "exec")
+            self.assertEqual(config["agent"]["user"], "player")
+            self.assertEqual(config["verifier"]["user"], "root")
+            self.assertEqual(
+                config["environment"]["healthcheck"]["command"], "robot status"
+            )
+            env = task / "environment"
+            self.assertIn("robot observe", (task / "instruction.md").read_text())
+            self.assertIn("robot --reference", (task / "solution/solve.sh").read_text())
+            self.assertIn("harbor_robot.py", (env / "docker-compose.yaml").read_text())
+            self.assertIn(
+                "robot.py /usr/local/bin/robot", (env / "Dockerfile").read_text()
+            )
+            digest = hashlib.sha256(
+                (task / "solution/controller.sh").read_bytes()
+            ).hexdigest()
+            self.assertEqual(runpy.run_path(str(env / "server.py"))["DIGEST"], digest)
             with self.assertRaises(FileExistsError):
                 adapter.run()
             yaml.write_bytes(raw + b"changed")
@@ -83,17 +103,18 @@ class AdapterTests(unittest.TestCase):
         with patch("roboescape.adapter.selected", return_value=[row]):
             (name,) = RoboEscapeAdapter(output, self.root).run()
         task = output / name
-        script = (task / "solution/solve.sh").read_text()
+        script = (task / "solution/controller.sh").read_text()
         self.assertIn("--only gen-421-0173 ", script)
         self.assertIn("class BoardController", script)
         code = script.split("<<'PY'\n", 1)[1].rsplit("\nPY", 1)[0]
-        compile(code, "solution/solve.sh", "exec")
+        compile(code, "solution/controller.sh", "exec")
         self.assertNotIn("__LEVEL__", script)
         self.assertEqual(
             (task / "environment/level/gen-421-0173.yaml").read_bytes(), raw
         )
         self.assertEqual(
-            (task / "instruction.md").read_bytes(), motor_task(row["budget"]).encode()
+            (task / "instruction.md").read_bytes(),
+            (motor_task(row["budget"]) + SHELL_GUIDE).encode(),
         )
         template = Path(__file__).parents[1] / "src/roboescape/task-template"
         for rel in ("tests/test.sh", "tests/score.py"):
@@ -101,7 +122,125 @@ class AdapterTests(unittest.TestCase):
             expected = expected.replace("__LEVEL__", row["id"])
             expected = expected.replace("__SHA256__", row["sha256"])
             expected = expected.replace("__BUDGET__", str(row["budget"]))
+            expected = expected.replace(
+                "__CONTROLLER_SHA__", hashlib.sha256(script.encode()).hexdigest()
+            )
             self.assertEqual((task / rel).read_text(), expected)
+
+    def test_verifier_rejects_untrusted_results(self):
+        row = selected("parity")[0].copy()
+        raw = b"fixture: offline\n"
+        row["sha256"] = hashlib.sha256(raw).hexdigest()
+        yaml = self.root / row["path"]
+        yaml.parent.mkdir(parents=True)
+        yaml.write_bytes(raw)
+        with patch("roboescape.adapter.selected", return_value=[row]):
+            (name,) = RoboEscapeAdapter(self.root, self.root).run()
+        task = self.root / name
+        # These cases must fail before the simulator's progress code is used.
+        analysis = types.SimpleNamespace(
+            progress=None, solve=None, load_atoms=None, load_level=None, ATOMS=None
+        )
+        with patch.dict(sys.modules, {"scripts.analyze": analysis}):
+            score = runpy.run_path(str(task / "tests/score.py"))["score"]
+        run = self.root / "episode"
+        idle = {"mode": "idle"}
+        self.assertEqual(score(run, yaml, seal=idle)["escape"], 0)
+        ref = run / "oracle" / (row["id"] + ".json")
+        ref.parent.mkdir(parents=True)
+        ref.write_text(
+            json.dumps({"level": row["id"], "solved": True, "solved_at_s": 1})
+        )
+        for seal in (None, idle, {"mode": "play"}, {"mode": "oracle"}):
+            with self.assertRaises(ValueError):
+                score(run, yaml, seal=seal)
+        ref.unlink()
+        play = run / "play"
+        play.mkdir()
+        verdict = {
+            "level": row["id"],
+            "solved": True,
+            "reached_goal_at_s": 1,
+            "tipped": False,
+            "tool_calls": 2,
+        }
+        (play / "verdict.json").write_text(json.dumps(verdict))
+        (play / "actions.jsonl").write_text('{"tool":"finish"}\n')
+        with self.assertRaisesRegex(ValueError, "call count"):
+            score(run, yaml, seal={"mode": "play", "calls": 1, "requests": 1})
+        with self.assertRaisesRegex(ValueError, "action log"):
+            score(run, yaml, seal={"mode": "play", "calls": 2, "requests": 2})
+
+    def test_service_reserves_finish_and_hides_score(self):
+        template = Path(__file__).parents[1] / "src/roboescape/task-template"
+        code = (
+            (template / "environment/server.py").read_text().replace("__BUDGET__", "3")
+        )
+        path = self.root / "server.py"
+        path.write_text(code)
+        episode = runpy.run_path(str(path))["Episode"]
+        game = episode.__new__(episode)
+        game.requests = 2
+        game.phase = "ready"
+        game.mode = "play"
+        game.session = Mock()
+        game.session.execute.return_value = {"finished": True, "escaped": True}
+        validator = Mock()
+        validator.iter_errors.return_value = iter([])
+        game.validators = {"observe": validator, "finish": validator}
+        game.set_status = Mock()
+        for name, args in (("observe", {}), ("finish", {"extra": 1}), ("shell", {})):
+            with self.assertRaises(PermissionError):
+                game.play(name, args)
+        self.assertEqual(game.requests, 2)
+        self.assertEqual(game.play("finish", {}), {"finished": True})
+        self.assertEqual(game.requests, 3)
+        game.session.close.assert_called_once()
+        game.set_status.assert_called_once_with("finished")
+
+    def test_paired_controller_uses_task_client(self):
+        # Use an in-memory stand-in so the generator tests need neither Harbor nor a GPU.
+        with patch.dict(
+            sys.modules, {"harbor.agents.base": types.SimpleNamespace(BaseAgent=object)}
+        ):
+            from roboescape import agent
+
+        commands = []
+        replies = iter(
+            [
+                {"phase": "idle", "budget": 2},
+                {"phase": "starting"},
+                {"phase": "ready"},
+                {"camera_order": ["left", "right", "wrist"]},
+                {"finished": True},
+                {"phase": "finished"},
+                {"tool_calls": 2},
+            ]
+        )
+
+        async def execute(command, timeout_sec):
+            commands.append(command)
+            return types.SimpleNamespace(
+                return_code=0, stdout=json.dumps(next(replies))
+            )
+
+        def fake_drive(trial, prompt, budget, dispatch, folder):
+            self.assertEqual(prompt, motor_task(2))
+            self.assertEqual(budget, 2)
+            dispatch(packet("observe", {}))
+            dispatch(packet("finish", {}))
+            (folder / "trace.jsonl").write_text("")
+            return 2, 0
+
+        ctx = types.SimpleNamespace()
+        runner = types.SimpleNamespace(logs_dir=self.root, session_id="offline")
+        env = types.SimpleNamespace(exec=execute)
+        with patch.object(agent, "Shell"), patch.object(agent, "drive", fake_drive):
+            asyncio.run(agent.Sol.run(runner, motor_task(2) + SHELL_GUIDE, env, ctx))
+        self.assertEqual(ctx.metadata["robot_calls"], 2)
+        self.assertTrue(all(cmd.startswith("robot ") for cmd in commands))
+        self.assertTrue(commands[3].startswith("robot --raw observe "))
+        self.assertTrue(commands[4].startswith("robot --raw finish "))
 
     def test_no_privileged_tool(self):
         self.assertEqual(

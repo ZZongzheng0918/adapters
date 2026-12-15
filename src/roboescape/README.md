@@ -22,7 +22,7 @@ Changes in the physical environment are recorded by the [upstream implementation
 - **Stable inputs.** Each YAML file is validated by the generator against the SHA-256 digest stored in [levels.json](src/roboescape/levels.json). For example, the upstream level `gen-602-0000` maps to `fudancvl/roboescape-gen-602-0000`. The task instruction permits up to 380 robot calls, with the final `finish` included in that budget.
 - **Same observation and action interface.** Observations consist of three RGB views arranged in left, right and wrist order. The robot exposes six tools: `observe`, `base`, `arm`, `gripper`, `wait` and `finish`. An isolated offline shell is also made available by the controller for image analysis. The shell receives observations but cannot access simulator files, model credentials or the verifier.
 - **Paired agent.** The two harnesses share `roboescape-responses@0.1.0`, which calls `gpt-6.2-sol` through the Responses API with medium reasoning effort, a maximum of 4,096 output tokens per response and a single tool call at a time. When a response reports an input token count above 60,000, the controller keeps the 12 most recent complete tool exchanges. Robot requests and shell calls are tracked separately. Because rejected requests are included in the controller's count, that count may exceed the number of actions accepted by the simulator.
-- **Independent grading.** Grading starts by checking the level hash and the verdict returned by the simulator. The verifier stores the binary escape reward in `/logs/verifier/reward.txt` and supplementary metrics in `/logs/verifier/metrics.json`. A verification error is raised if the verdict is missing, conflicting or inconsistent. Completed attempts in which the robot does not escape are assigned a reward of zero.
+- **Independent grading.** The agent runs as `player`. A separate `simulator` account owns the physics session and its private output directory. The root verifier closes any active attempt through a local socket, checks the level digest, action log and verdict, and writes the binary reward to `/logs/verifier/reward.txt` and supplementary metrics to `/logs/verifier/metrics.json`. An idle agent receives zero. Missing or inconsistent evidence for a started session raises an error.
 - **Reference solution.** The privileged planner and reference controller operate the robot through its actuators and are not involved in model evaluation runs. The reference check reports only whether the robot escaped.
 
 ## Generated Task Structure
@@ -35,8 +35,12 @@ datasets/roboescape/
     ├── environment/
     │   ├── Dockerfile
     │   ├── docker-compose.yaml
+    │   ├── robot.py
+    │   ├── server.py
     │   └── level/gen-602-0000.yaml
-    ├── solution/solve.sh
+    ├── solution/
+    │   ├── solve.sh
+    │   └── controller.sh
     └── tests/
         ├── test.sh
         └── score.py
@@ -45,6 +49,18 @@ datasets/roboescape/
 For every level, the generator renders a separate instance of [task-template](src/roboescape/task-template). A root-level `dataset.toml` is also required for the published dataset, but local generation is limited to the individual task directories.
 
 ## Run Evaluation / Harness
+
+### Standard Harbor agents
+
+Each task starts a local robot service. A shell agent can run `robot start` and poll `robot status` until the phase is `ready`. The first `robot observe` can also start the simulator. Startup can take several minutes. Use `robot help` for the motion arguments and limits. For example, after startup, run the following inside the task container.
+
+```bash
+robot observe
+robot wait '{"seconds":0.2}'
+robot finish
+```
+
+Each observation saves a three-view JPEG and state JSON under `observations/`. Keep the final call for `finish`. If the agent exits early, the verifier ends the session. Only an Oracle trial receives the reference controller in `/solution`. The service checks its permissions and SHA-256 before execution, and the verifier checks the controller and the two simulator reports before scoring a reference run.
 
 ### Registry
 
@@ -84,6 +100,8 @@ uv run roboescape --data-dir /path/to/RoboEscape/data \
 The `--output-dir` argument must be supplied, whereas `--split` defaults to `full`. Tasks can be specified through `--task-ids` using upstream IDs, local directory names or namespaced task names. The `--limit N` option selects the first N records from the selection. Only pass `--overwrite` when replacement of generated files is intended. Generation is halted if an input digest has changed.
 
 ## Comparison with Original Benchmark (Parity)
+
+The results below and the 100 reference runs were collected [before the shell interface and scoring isolation update](https://github.com/harbor-index/adapters/tree/1175978e53e58b2f876899b9ed7ec293da01a44d/src/roboescape). The paired controller still sends the original robot prompt and schemas. The shell usage instructions are for agents operating the CLI. All 30 archived attempts, including the pilot, retained their escape and progress scores when rescored with the updated verifier.
 
 Following a separate pilot, each harness evaluated the same five levels in two rounds. Of the ten scored attempts per side, nine resulted in escape under the original harness, compared with seven under Harbor. This gap of 20 percentage points should be taken into account given the small size of the comparison.
 

@@ -46,7 +46,7 @@ for level in gen-602-0000 gen-631-0000 gen-632-0000 gen-608-0000 gen-605-0000; d
         image="roboescape-native:$level"
         docker build -t "$image" "$task/environment"
         container=$(docker run --detach --rm --gpus 1 --network none --shm-size=8g \
-            --env OMNI_KIT_ACCEPT_EULA \
+            --env OMNI_KIT_ACCEPT_EULA --env HOME=/home/simulator \
             --mount "type=bind,src=$task/environment/level,dst=/opt/roboescape/data/levels/basic,readonly" \
             "$image" sleep infinity)
         "${runner[@]}" python -m roboescape.native --container "$container" \
