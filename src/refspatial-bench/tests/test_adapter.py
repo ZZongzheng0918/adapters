@@ -1,6 +1,8 @@
 """Small offline tests. Run with uv run python -m unittest discover -s tests."""
 import io
 import runpy
+import subprocess
+import sys
 import tempfile
 import tomllib
 import unittest
@@ -50,7 +52,13 @@ class OfflineTests(unittest.TestCase):
         self.assertIn("Point at {the target}. Write a point.", text)
         config = tomllib.loads((self.task / "task.toml").read_text("utf8"))
         self.assertEqual(config["task"]["name"], f"baai/{self.item.task_id}")
+        self.assertEqual(len(config["task"]["authors"]), 11)
+        self.assertIn({"name": "Shanghang Zhang"}, config["task"]["authors"])
+        self.assertNotIn("network_mode", config["environment"])
+        self.assertEqual(config["agent"]["network_mode"], "allowlist")
+        self.assertEqual(config["agent"]["allowed_hosts"], [])
         self.assertEqual(config["verifier"]["environment_mode"], "separate")
+        self.assertEqual(config["verifier"]["environment"]["network_mode"], "no-network")
         self.assertTrue(config["metadata"]["unseen"])
         self.assertEqual(config["artifacts"], ["/workspace/answer.txt"])
         self.assertTrue((self.task / "tests/Dockerfile").is_file())
@@ -69,6 +77,32 @@ class OfflineTests(unittest.TestCase):
         ]:
             with self.subTest(answer=answer):
                 self.assertEqual(self.grade["score"](answer, 4, 3, mask), expected)
+
+    def test_truncated_tuples(self):
+        self.build(limit=1)
+        # Bound the subprocess so a regression fails without hanging the suite.
+        answer = self.root / "answer.txt"
+        annotation = self.task / "tests/target.bin"
+        script = self.task / "tests/grade.py"
+        for count, prefix, reward in [(18, "", "0.0"), (400, "", "0.0"),
+                                      (400, "(2, 1) ", "1.0")]:
+            with self.subTest(count=count, prefix=prefix):
+                answer.write_text(prefix + "(" + ", ".join(["123"] * count), encoding="utf8")
+                result = subprocess.run(
+                    [sys.executable, "-I", "-c",
+                     "import runpy,sys; from pathlib import Path; "
+                     "grade=runpy.run_path(sys.argv[1])['grade']; "
+                     "print(grade(Path(sys.argv[2]), Path(sys.argv[3])))",
+                     str(script), str(answer), str(annotation)],
+                    timeout=5, check=True, capture_output=True, text=True,
+                )
+                self.assertEqual(result.stdout.strip(), reward)
+
+    def test_decimal_syntax(self):
+        matches = self.grade["TUPLES"].findall(
+            "(-3,+12.) (.5,0.1) (4.25,\n-5.) (1, 2, +3,4) (1.,)"
+        )
+        self.assertEqual(matches, ["-3,+12.", "4.25,\n-5.", "1, 2, +3,4"])
 
     def test_bad_submission(self):
         self.build(limit=1)

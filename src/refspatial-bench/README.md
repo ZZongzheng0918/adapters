@@ -23,7 +23,8 @@ The expected answer is a list of normalized `(x, y)` coordinate pairs. On a 640 
 ## Adapter Features
 
 - **Reproducible inputs.** At [dataset revision `5cb4c34`](https://huggingface.co/datasets/BAAI/RefSpatial-Bench/tree/5cb4c34a36c09962442fc5b76e2e462b75008329), the [generator](src/refspatial_bench/adapter.py) verifies all three Parquet files using their SHA-256 digests. The source PNG or JPEG bytes are retained without modification, and task IDs are constructed from the source split and the zero-padded row ID.
-- **Separate grading.** The agent is given the scene and brief instructions specifying the input and output paths, while the target mask is kept in the verifier image. Networking is disabled in both containers. The declared artifact, `/workspace/answer.txt`, is transferred to the verifier by the host.
+- **Separate grading.** The agent receives the scene and the input and output paths. The host transfers `/workspace/answer.txt` to a separate verifier that holds the target mask and has no network access.
+- **Agent setup.** Harbor can download dependencies during setup. During execution, `[agent]` uses `network_mode = "allowlist"` with no task-specific hosts. Harbor can still permit the provider endpoints required by an installed agent. The paired DeepSeek agent makes its model requests from the host.
 - **Reference and negative controls.** The Oracle outputs the normalized coordinates of the center of a labeled pixel, whereas the no-op agent produces no answer. Together, these controls validate the artifact path and both endpoints of the reward scale.
 - **One shared model client.** The [Harbor agent](parity/ds_harbor.py) loads the image and processes the file instruction, forwarding the original prompt and answer suffix to the [same request builder](parity/ds_point.py) as RoboRefer. Communication with the model provider occurs exclusively on the host.
 
@@ -71,7 +72,14 @@ On 2026-12-14, we reran both controls at adapter commit `d2147ec` using [Harbor 
 | Oracle | 200 | 1.000 | 0 | 0 |
 | No-op | 20 | 0.000 | 0 | 0 |
 
-The linked records document the original controls on Harbor 0.21.0, which gave the same results. The paired model evaluation also used Harbor 0.21.0.
+The 2026-12-15 rerun used the revised network policy and tuple parser. It returned the same rewards across all 220 trials with no errors or retries. The [Harbor 0.28.0 records](https://github.com/ZZongzheng0918/adapters/blob/9c07bcabb2d6b2bffb56a52787ccf0992a17446b/harbor-0.28.0/README.md) include the job summaries and per-task results for both dates.
+
+- [2026-12-14 Oracle](https://github.com/ZZongzheng0918/adapters/blob/9c07bcabb2d6b2bffb56a52787ccf0992a17446b/harbor-0.28.0/2026-12-14/oracle-200/result.json) · [2026-12-14 no-op](https://github.com/ZZongzheng0918/adapters/blob/9c07bcabb2d6b2bffb56a52787ccf0992a17446b/harbor-0.28.0/2026-12-14/nop-20/result.json)
+- [2026-12-15 Oracle](https://github.com/ZZongzheng0918/adapters/blob/9c07bcabb2d6b2bffb56a52787ccf0992a17446b/harbor-0.28.0/2026-12-15/oracle-200/result.json) · [2026-12-15 no-op](https://github.com/ZZongzheng0918/adapters/blob/9c07bcabb2d6b2bffb56a52787ccf0992a17446b/harbor-0.28.0/2026-12-15/nop-20/result.json)
+
+The [startup and grading checks](https://github.com/ZZongzheng0918/adapters/blob/9c07bcabb2d6b2bffb56a52787ccf0992a17446b/harbor-0.28.0/smoke-checks.json) used Location task 000. The default Claude Code installer reached Debian but exceeded the 360-second setup timeout during download. A separate startup test used the cached official Claude Code 2.1.347 binary and checked its version without model inference. The same Debian file was accessible during setup and blocked during execution. The verifier returned zero for an unfinished 18-integer tuple.
+
+The following links document the original controls on Harbor 0.21.0, which gave the same results. The paired model evaluation also used Harbor 0.21.0.
 
 [Oracle result JSON](https://github.com/ZZongzheng0918/adapters/blob/d57954734e7c98c519def5022bbc2e776d554b69/oracle-results.json) · [Terminal capture](https://raw.githubusercontent.com/ZZongzheng0918/adapters/d57954734e7c98c519def5022bbc2e776d554b69/oracle-terminal.png) · [Control summary](https://huggingface.co/datasets/Zzz0918/refspatial-bench-parity-experiments/blob/c2d4def68ef6d610a796a660518f7c1bade2363a/adapters/refspatial-bench/audit/harbor-verified.json)
 
@@ -157,6 +165,7 @@ For every stage, the comparison results can be found in `runs/<stage>/comparison
 
 ## Notes & Caveats
 
+- The tuple parser groups the optional decimal point with its fractional digits. It accepts the same coordinate syntax as RoboRefer's `text2pts` while avoiding repeated backtracking on truncated integer lists. An incomplete tuple contributes no points. Earlier complete tuples still count, and an answer with no complete predictions scores zero.
 - The paired evaluation results apply only to the fixed 20-task sample; the complete 200-task evaluation was performed with the Oracle. As specified in the [dataset card](https://huggingface.co/datasets/BAAI/RefSpatial-Bench), Unseen is intended to assess generalization after training on RefSpatial. We do not report a separate DeepSeek score for this slice.
 - Coordinate tuples are extracted from the entire model response, meaning that coordinates appearing in explanatory text may also influence the reward. If at least one coordinate contains a decimal point, both coordinates are treated as normalized and scaled by the image width and height. A pair of integers is interpreted directly as pixel coordinates. Points outside the image bounds are treated as misses.
 - Four-number tuples are also recognized as rectangles by the upstream parser. The verifier counts the equivalent half-open pixel region without allocating an array of the size specified in the response. Reversed rectangles receive a reward of zero. The upstream implementation may skip a record if a parsing exception occurs.
@@ -178,7 +187,7 @@ uv pip install -e . "harbor==0.28.0" numpy tqdm
 python -m unittest discover -s tests -v
 ```
 
-To reproduce the original controls or the published paired model evaluation, use a fresh environment and substitute `harbor==0.21.0` in the installation command above.
+To reproduce the original controls or the published paired model evaluation, use the [original task templates](https://github.com/ZZongzheng0918/adapters/tree/d2147ec85668abb946347d844d1c9bd256c1573c/src/refspatial-bench) in a fresh environment and substitute `harbor==0.21.0` in the installation command above.
 
 If only task generation is needed, use `uv sync --frozen` and then `uv run --frozen refspatial-bench --help` to rely on the adapter's lockfile. The software versions used in the published evaluation are documented in the [runtime record](https://huggingface.co/datasets/Zzz0918/refspatial-bench-parity-experiments/blob/c2d4def68ef6d610a796a660518f7c1bade2363a/adapters/refspatial-bench/audit/runtime.json). The installation commands above bring the upstream and Harbor dependencies together in a single environment.
 
@@ -188,6 +197,7 @@ If only task generation is needed, use `uv sync --frozen` and then `uv run --fro
 |---|---|
 | Source checksum mismatch | Verify the pinned dataset revision and the specified file. Before modifying any hashes, try regenerating with a new `--cache-dir`. |
 | The output path already exists | Use a new output directory, or specify `--overwrite` for tasks already generated by this adapter. |
+| An installed agent times out during setup | Check the setup log for package downloads. If the package host resolves but downloads are slow, increase `--agent-setup-timeout-multiplier` on `harbor run` or use a cached installation. Keep the execution allowlist and the offline verifier in place. |
 | The Oracle fails or the no-op agent scores above zero | Review the trial exception, the answer transferred to the verifier and the resulting reward. Verify that the agent and verifier are running in isolated environments. |
 | The request audit fails | Check that the task IDs, source image bytes and prompt suffix match. Before issuing paid requests, rebuild both task sets in a new `REFSPATIAL_WORK`. |
 | A paid stage stops | Check `logs/`, the request ledger under `runs/<stage>/requests/` and the model provider's status. Existing stages cannot be overwritten by the runner. Requests that time out may still incur charges. |
