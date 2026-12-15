@@ -33,7 +33,7 @@
           "None"
         ],
         "parity_costs": "$0.006608",
-        "notes": "200 tasks awaiting registry publication. The 20-task subset has 8 overlapping Unseen examples. The DeepSeek bridge is shared by both runners. Estimated API cost for 120 formal calls at official off-peak USD rates. The pilot is excluded."
+        "notes": "200 tasks awaiting registry publication. The 20-task subset has 8 overlapping Unseen examples. The DeepSeek bridge is shared by both runners. The 120 formal calls cost an estimated CNY 0.0440528 at off-peak rates. The reporting script used USD 0.15 per CNY, giving USD 0.00660792 before rounding. The pilot is excluded."
       }
     ]
   }

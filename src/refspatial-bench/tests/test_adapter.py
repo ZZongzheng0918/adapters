@@ -1,6 +1,7 @@
 """Small offline tests. Run with uv run python -m unittest discover -s tests."""
 import io
 import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -103,6 +104,24 @@ class OfflineTests(unittest.TestCase):
             "(-3,+12.) (.5,0.1) (4.25,\n-5.) (1, 2, +3,4) (1.,)"
         )
         self.assertEqual(matches, ["-3,+12.", "4.25,\n-5.", "1, 2, +3,4"])
+
+    @unittest.skipUnless(shutil.which("sh"), "requires a POSIX shell")
+    def test_reward_published_only_after_success(self):
+        self.build(limit=1)
+        script = (self.task / "tests/test.sh").read_text("utf8")
+        script = script.replace("/logs/verifier/", "./").replace("/tests/grade.py", "grade.py")
+        scorer = self.root / "grade.py"
+        for program in ("print(1); raise ValueError('invalid mask')", "pass"):
+            scorer.write_text(program, encoding="utf8")
+            result = subprocess.run(["sh", "-c", script], cwd=self.root,
+                                    timeout=10, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse((self.root / "reward.txt").exists())
+            self.assertFalse(list(self.root.glob(".reward.*")))
+        scorer.write_text("print(0.0)", encoding="utf8")
+        subprocess.run(["sh", "-c", script], cwd=self.root, timeout=10, check=True)
+        self.assertEqual((self.root / "reward.txt").read_text("utf8").strip(), "0.0")
+        self.assertFalse(list(self.root.glob(".reward.*")))
 
     def test_bad_submission(self):
         self.build(limit=1)
