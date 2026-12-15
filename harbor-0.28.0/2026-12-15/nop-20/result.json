@@ -1,0 +1,59 @@
+{
+    "schema_version": 1,
+    "id": "6bfb2eac-2885-44e0-93e8-8c7750e65562",
+    "started_at": "2026-12-15T12:31:03.523507",
+    "updated_at": "2026-12-15T12:35:31.551143",
+    "finished_at": "2026-12-15T12:35:31.551143",
+    "n_total_trials": 20,
+    "stats": {
+        "n_completed_trials": 20,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "nop__nop-20": {
+                "n_trials": 20,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "refspatial-bench-location-003__Va4nMCH",
+                            "refspatial-bench-location-014__QNEk4mc",
+                            "refspatial-bench-location-049__dpCszZ9",
+                            "refspatial-bench-location-059__QRgFwKe",
+                            "refspatial-bench-location-064__MucLuLY",
+                            "refspatial-bench-location-065__LoGHPQu",
+                            "refspatial-bench-location-069__hrYtx8a",
+                            "refspatial-bench-location-080__F4jToDs",
+                            "refspatial-bench-location-098__byaJMS2",
+                            "refspatial-bench-location-099__cherd6m",
+                            "refspatial-bench-placement-010__YdrbkYD",
+                            "refspatial-bench-placement-014__dohLPxK",
+                            "refspatial-bench-placement-017__WAwJgFb",
+                            "refspatial-bench-placement-020__LXLSCSc",
+                            "refspatial-bench-placement-024__95cBwmV",
+                            "refspatial-bench-placement-037__AJrhbbD",
+                            "refspatial-bench-placement-059__DjczZGd",
+                            "refspatial-bench-placement-069__zmSSJ7F",
+                            "refspatial-bench-placement-077__ScvN6WA",
+                            "refspatial-bench-placement-091__GhDMAyi"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}

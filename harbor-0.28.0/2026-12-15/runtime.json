@@ -1,0 +1,26 @@
+{
+  "harbor": "0.28.0",
+  "docker": "27.5.1",
+  "jobs": [
+    {
+      "name": "fixed-oracle-200",
+      "agent": "oracle",
+      "job_id": "09007f4e-a230-40df-a9e2-9e2415bf44b8",
+      "tasks": 200,
+      "expected_reward": 1.0,
+      "concurrency": 8,
+      "max_retries": 0,
+      "job_result_sha256": "1e109df2f7feb62803b88072bc05e570aceee9507c672d06fee6fd0ea9aec466"
+    },
+    {
+      "name": "fixed-nop-20",
+      "agent": "nop",
+      "job_id": "6bfb2eac-2885-44e0-93e8-8c7750e65562",
+      "tasks": 20,
+      "expected_reward": 0.0,
+      "concurrency": 3,
+      "max_retries": 0,
+      "job_result_sha256": "a3050800754c322bc3a05272a6e61bb509bdb852b1d60078fa7d49019e1d6c00"
+    }
+  ]
+}

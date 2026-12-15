@@ -1,0 +1,12 @@
+{
+  "upstream_sha256": "6a51e974668f82ffa46295b09fc9223b54ee145d632f3323337eaa2fe2642de3",
+  "syntax_matches": 20000,
+  "truncation_ms": {
+    "18": 0.0289,
+    "400": 0.2539,
+    "13000": 11.3865
+  },
+  "offline_score_agreements": 2000,
+  "formal_score_agreements": 120,
+  "model_requests": 0
+}

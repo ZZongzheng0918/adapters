@@ -1,0 +1,50 @@
+{
+  "installed-claude": {
+    "task_name": "baai/refspatial-bench-location-000",
+    "task_checksum": "bb33919827455b49ac7fcb82516bf97bfcc3cccfbc1201f2eb4494f01199ecea",
+    "started_at": "2026-12-15T04:14:21.531384Z",
+    "finished_at": "2026-12-15T04:20:38.253715Z",
+    "reward_valid": false,
+    "verifier_environment_mode": "separate",
+    "verifier_result": null,
+    "result_sha256": "e3bbec6e7b4367506b0a9140fa7ab2e15df3066421536329fc6851dd177cda1e",
+    "status": "The uncached installer resolved deb.debian.org and began the package index download. Harbor stopped setup at 360 seconds."
+  },
+  "claude-package-a": {
+    "task_name": "baai/refspatial-bench-location-000",
+    "task_checksum": "bb33919827455b49ac7fcb82516bf97bfcc3cccfbc1201f2eb4494f01199ecea",
+    "started_at": "2026-12-15T04:25:22.889523Z",
+    "finished_at": "2026-12-15T04:26:05.912988Z",
+    "reward_valid": true,
+    "verifier_environment_mode": "separate",
+    "verifier_result": {
+      "rewards": {
+        "reward": 0.0
+      }
+    },
+    "result_sha256": "67e990b3bbd37f919736e5a7c76d0a9c74689d3d02a29875e02fd164650f2d5f",
+    "status": "A ClaudeCode subclass used a cached, SHA-512-verified official npm binary during setup and ran claude --version instead of model inference. It wrote an invalid answer for the verifier. Debian README access succeeded during setup and was blocked during agent execution.",
+    "probe": {
+      "version_probe": "2.1.347",
+      "setup_debian_read": true,
+      "agent_debian_read_blocked": true,
+      "inference": false
+    }
+  },
+  "truncated-18": {
+    "task_name": "baai/refspatial-bench-location-000",
+    "task_checksum": "bb33919827455b49ac7fcb82516bf97bfcc3cccfbc1201f2eb4494f01199ecea",
+    "started_at": "2026-12-15T04:14:15.502586Z",
+    "finished_at": "2026-12-15T04:14:53.969075Z",
+    "reward_valid": true,
+    "verifier_environment_mode": "separate",
+    "verifier_result": {
+      "rewards": {
+        "reward": 0.0
+      }
+    },
+    "result_sha256": "9cbcb3de7398d1c433d5ad116129d66c5ab9d0cc0008505f97afcbd5bd54cb5c",
+    "status": "A truncated list of 18 integers received a valid zero reward.",
+    "bytes": 89
+  }
+}

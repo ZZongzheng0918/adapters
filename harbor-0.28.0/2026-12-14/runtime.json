@@ -1,0 +1,27 @@
+{
+  "harbor": "0.28.0",
+  "docker": "27.5.1",
+  "jobs": [
+    {
+      "name": "refspatial-h028-limited-oracle-200",
+      "agent": "oracle",
+      "job_id": "b013491b-acda-415c-94d0-b52986da1aea",
+      "tasks": 200,
+      "expected_reward": 1.0,
+      "concurrency": 8,
+      "max_retries": 0,
+      "job_result_sha256": "8f5ce0963600a11efa7bf5bc4529f976202eecccf258ea56c666e275042c6516"
+    },
+    {
+      "name": "refspatial-h028-limited-nop-20",
+      "agent": "nop",
+      "job_id": "c624ddca-12d4-44dd-99b3-90909d651fc1",
+      "tasks": 20,
+      "expected_reward": 0.0,
+      "concurrency": 2,
+      "max_retries": 0,
+      "job_result_sha256": "aa0e8cd6748ca0effb0d1d2a48a4d7733fbaba124d5a0f94afc03516153a65f9"
+    }
+  ],
+  "adapter_commit": "d2147ec85668abb946347d844d1c9bd256c1573c"
+}
