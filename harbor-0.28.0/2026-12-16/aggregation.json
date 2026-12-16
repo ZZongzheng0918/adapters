@@ -1,0 +1,55 @@
+{
+  "adapter_commit": "209e2ed6b0eaad44dcdb80f82d80db2c8367879a",
+  "dataset_commit": "7046372771d029f5c7b13725ecea7667f5505049",
+  "upstream_revision": "d97a995ad28376720a4c8beb64915c58ed16c844",
+  "manifest_sha256": "7bb8dda101aac93b55f96f7cd85fccfd93100b9f86616892f8aedbf9b5e430ea",
+  "checked_task_files": 2000,
+  "archived_round_sha256": {
+    "r1": "4cca51cb9c705b618d32689ac71258d4a1e40ad5774dc80540c955701983b1e9",
+    "r2": "15e6a221b47688d7bb3eb9fd0220c0a77adbf0131822b6d5189dd4baf4acd17e",
+    "r3": "fccf763dd4abe17c324e5cdbac0e4ee6442c3567768b9058125486c4989619d2"
+  },
+  "archived_answers_rescored": 120,
+  "scorer_agreements": 120,
+  "different_rewards_in_60_pairs": 13,
+  "placement_020_r1_hits_and_points": {
+    "original": [
+      9,
+      10
+    ],
+    "harbor": [
+      0,
+      4
+    ]
+  },
+  "aggregation": "Each answer contributes one score to its round. The reported values are the mean and sample SEM of three round means.",
+  "model_requests": 0,
+  "results": {
+    "original": {
+      "round_means": [
+        0.32,
+        0.29,
+        0.325
+      ],
+      "mean": 0.31166666666666665,
+      "sample_sem": 0.01092906420717001,
+      "pooled_hits_and_points_for_diagnosis_only": [
+        33,
+        112
+      ]
+    },
+    "harbor": {
+      "round_means": [
+        0.275,
+        0.4166666666666667,
+        0.275
+      ],
+      "mean": 0.32222222222222224,
+      "sample_sem": 0.04722222222222222,
+      "pooled_hits_and_points_for_diagnosis_only": [
+        27,
+        98
+      ]
+    }
+  }
+}

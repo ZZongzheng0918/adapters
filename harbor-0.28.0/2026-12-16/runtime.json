@@ -1,0 +1,41 @@
+{
+  "harbor": "0.28.0",
+  "docker": "27.5.1",
+  "adapter_commit": "209e2ed6b0eaad44dcdb80f82d80db2c8367879a",
+  "dataset_commit": "7046372771d029f5c7b13725ecea7667f5505049",
+  "manifest_sha256": "7bb8dda101aac93b55f96f7cd85fccfd93100b9f86616892f8aedbf9b5e430ea",
+  "input_files_verified": 2000,
+  "model_requests": 0,
+  "jobs": [
+    {
+      "name": "final-oracle-200",
+      "agent": "oracle",
+      "job_id": "44fa48ec-eb2d-41de-a966-e566e7227643",
+      "tasks": 200,
+      "mean": 1.0,
+      "valid_rewards": 200,
+      "task_digests_matched": 200,
+      "concurrency": 8,
+      "max_retries": 0,
+      "errors": 0,
+      "retries": 0,
+      "job_result_sha256": "ac71fdb60673ec1f653a75c983e2be77b8a50bc232dbeb6ecbba761300e96231",
+      "trials_csv_sha256": "6b781bb715730bc0c9f2530c048e27ac8ee7de59fa9a06a558b1350713e27274"
+    },
+    {
+      "name": "final-nop-20",
+      "agent": "nop",
+      "job_id": "293f3472-ed5f-43d8-9dbd-48feb4115526",
+      "tasks": 20,
+      "mean": 0.0,
+      "valid_rewards": 20,
+      "task_digests_matched": 20,
+      "concurrency": 3,
+      "max_retries": 0,
+      "errors": 0,
+      "retries": 0,
+      "job_result_sha256": "40d4d5b0b92c4aaa2e9151471b273f529dbf30df681ccf3e616201efb9249b97",
+      "trials_csv_sha256": "822aa45ced101bf23a033aa30f7fea7cc65bdd863e02cb47ab5f4c931c49a17e"
+    }
+  ]
+}
