@@ -7,12 +7,12 @@ import math
 import os
 import runpy
 import shutil
-import statistics
 import struct
 import sys
 import types
 import zlib
 
+from ds_stats import summarize_answers
 from ds_point import (
     ROOT,
     PROJECT,
@@ -202,14 +202,7 @@ def collect(stage):
         "params": PARAMS,
     }
     for side in ("original", "harbor"):
-        info[side] = {
-            "mean": statistics.mean(r[side]["score"] for r in rows),
-            "valid": sum(r[side]["valid"] for r in rows),
-            "by_subset": {
-                s: statistics.mean(r[side]["score"] for r in rows if r["subset"] == s)
-                for s in ("Location", "Placement")
-            },
-        }
+        info[side] = summarize_answers(rows, side)
     usage = [r[s]["usage"] for r in rows for s in ("original", "harbor")]
     inp = sum(z["prompt_tokens"] for z in usage)
     hit = sum(z["prompt_cache_hit_tokens"] for z in usage)

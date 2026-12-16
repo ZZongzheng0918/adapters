@@ -79,6 +79,30 @@ class OfflineTests(unittest.TestCase):
             with self.subTest(answer=answer):
                 self.assertEqual(self.grade["score"](answer, 4, 3, mask), expected)
 
+    def test_parity_weights_answers_equally(self):
+        stats = Path(__file__).parents[1] / "parity" / "ds_stats.py"
+        summarize = runpy.run_path(str(stats))["summarize_answers"]
+        mask = bytes([0] * 6 + [1] + [0] * 5)
+
+        def answer(hits, misses):
+            text = " ".join(["(2,1)"] * hits + ["(0,1)"] * misses)
+            return {"text": text, "score": self.grade["score"](text, 4, 3, mask),
+                    "valid": bool(text)}
+
+        # Placement 020, round 1 had 9/10 vs 0/4. A second, single-point
+        # answer reverses the ranking if points are pooled (9/11 vs 1/5).
+        rows = [
+            {"subset": "Placement", "original": answer(9, 1), "harbor": answer(0, 4)},
+            {"subset": "Placement", "original": answer(0, 1), "harbor": answer(1, 0)},
+            {"subset": "Location", "original": answer(0, 0), "harbor": answer(0, 0)},
+        ]
+        for side, expected, placement in [("original", 0.3, 0.45), ("harbor", 1/3, 0.5)]:
+            with self.subTest(side=side):
+                result = summarize(rows, side)
+                self.assertAlmostEqual(result["mean"], expected)
+                self.assertEqual(result["valid"], 2)
+                self.assertEqual(result["by_subset"], {"Location": 0, "Placement": placement})
+
     def test_truncated_tuples(self):
         self.build(limit=1)
         # Bound the subprocess so a regression fails without hanging the suite.
