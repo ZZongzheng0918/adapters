@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import json
+import os
 import runpy
 import sys
 import tempfile
@@ -16,6 +17,7 @@ from unittest.mock import Mock, patch
 from roboescape.adapter import SHELL_GUIDE, RoboEscapeAdapter, selected
 from roboescape.budget import BudgetStop, Ledger
 from roboescape.controller import SCHEMAS, drive, motor_task, packet, tool_result
+from roboescape.recovery import check_ledger, missing_levels
 
 
 class AdapterTests(unittest.TestCase):
@@ -23,6 +25,65 @@ class AdapterTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
+
+    def test_recovery_keeps_zero_and_completed_results(self):
+        levels = [row["id"] for row in selected("parity")]
+        out = self.root / "r1/original"
+        for level in levels[:3]:
+            folder = out / level
+            folder.mkdir(parents=True)
+            (folder / "result.json").write_text(
+                json.dumps({"level": level, "escape": 0, "progress": 0.25})
+            )
+        partial = out / levels[3]
+        partial.mkdir()
+        (partial / "trace.jsonl").write_text("incomplete")
+        with self.assertRaisesRegex(ValueError, "archive"):
+            missing_levels(out)
+        archive = out.parent / "invalid-2314"
+        partial.rename(archive)
+        self.assertEqual(missing_levels(out), levels[3:])
+        self.assertEqual((archive / "trace.jsonl").read_text(), "incomplete")
+        self.assertEqual(len(list(out.glob("*/result.json"))), 3)
+
+    def test_recovery_requires_one_consistent_harbor_trial(self):
+        levels = [row["id"] for row in selected("parity")]
+        out = self.root / "pilot/harbor"
+        trial = out / levels[1] / "trial"
+        (trial / "verifier").mkdir(parents=True)
+        result = {
+            "task_name": "fudancvl/roboescape-" + levels[1],
+            "reward_valid": True,
+            "verifier_result": {"rewards": {"reward": 0}},
+        }
+        (trial / "result.json").write_text(json.dumps(result))
+        metrics = trial / "verifier/metrics.json"
+        metrics.write_text('{"escape":0,"progress":0}')
+        self.assertEqual(missing_levels(out), levels[:1] + levels[2:])
+        metrics.write_text('{"escape":1,"progress":1}')
+        with self.assertRaises(ValueError):
+            missing_levels(out)
+        metrics.write_text('{"escape":0,"progress":0}')
+        result["exception_info"] = {"exception_type": "TimeoutError"}
+        (trial / "result.json").write_text(json.dumps(result))
+        with self.assertRaises(ValueError):
+            missing_levels(out)
+        (trial.parent / "duplicate").mkdir()
+        (trial.parent / "duplicate/result.json").write_text("{}")
+        with self.assertRaises(ValueError):
+            missing_levels(out)
+
+    def test_recovery_requires_existing_reconciled_ledger(self):
+        db = self.root / "ledger.sqlite3"
+        with self.assertRaises(FileNotFoundError):
+            check_ledger(db)
+        ledger = Ledger(db)
+        check_ledger(db)
+        ledger.reserve("interrupted")
+        total = ledger.total()
+        with self.assertRaises(BudgetStop):
+            check_ledger(db)
+        self.assertEqual(ledger.total(), total)
 
     def test_release(self):
         records = selected("full")
@@ -60,7 +121,10 @@ class AdapterTests(unittest.TestCase):
             config = tomllib.loads((task / "task.toml").read_text())
             self.assertEqual(config["metadata"]["level_sha256"], row["sha256"])
             self.assertEqual(config["metadata"]["robot_budget"], row["budget"])
-            self.assertFalse(config["environment"]["allow_internet"])
+            self.assertNotIn("allow_internet", config["environment"])
+            self.assertNotIn("network_mode", config["environment"])
+            self.assertEqual(config["agent"]["network_mode"], "allowlist")
+            self.assertEqual(config["agent"]["allowed_hosts"], [])
             self.assertNotIn(
                 "BoardController", (task / "solution/controller.sh").read_text()
             )
@@ -91,6 +155,56 @@ class AdapterTests(unittest.TestCase):
             yaml.write_bytes(raw + b"changed")
             with self.assertRaises(ValueError):
                 adapter.run(overwrite=True)
+
+    def load_template(self, name):
+        template = Path(__file__).parents[1] / "src/roboescape/task-template"
+        copy = self.root / Path(name).name
+        copy.write_text((template / name).read_text().replace("__BUDGET__", "10"))
+        return runpy.run_path(str(copy))
+
+    def test_robot_request_deadline(self):
+        read = self.load_template("environment/server.py")["read_packet"]
+        client = Mock()
+        client.recv.side_effect = [b"{", b"}\n"]
+        self.assertEqual(read(client), b"{}")
+        client.recv.side_effect = [b"{", b""]
+        with self.assertRaises(ValueError):
+            read(client)
+        client.recv.side_effect = [b"x" * 8192]
+        with self.assertRaises(ValueError):
+            read(client)
+        client.recv.side_effect = [b"{", b" ", b"}\n"]
+        with (
+            patch("time.monotonic", side_effect=[0, 1, 6, 11]),
+            self.assertRaises(TimeoutError),
+        ):
+            read(client, timeout=10)
+
+    def test_verifier_discards_stale_files(self):
+        analysis = types.SimpleNamespace(
+            progress=None, solve=None, load_atoms=None, load_level=None, ATOMS=None
+        )
+        with patch.dict(sys.modules, {"scripts.analyze": analysis}):
+            module = self.load_template("tests/score.py")
+        output = self.root / "logs/verifier"
+        output.mkdir(parents=True)
+        for name in ("reward.txt", "reward.json", "metrics.json", ".old"):
+            (output / name).write_text("stale")
+        (output / "previous").mkdir()
+        (output / "previous/result").touch()
+        outside = self.root / "marker"
+        outside.write_text("keep")
+        if os.name == "posix":
+            (output / "test-stdout.txt").symlink_to(outside)
+            (output / "previous/link").symlink_to(self.root, target_is_directory=True)
+        module["clean_output"](output)
+        self.assertEqual(list(output.iterdir()), [])
+        self.assertEqual(outside.read_text(), "keep")
+        if os.name == "posix":
+            link = self.root / "link"
+            link.symlink_to(output, target_is_directory=True)
+            with self.assertRaises(PermissionError):
+                module["clean_output"](link)
 
     def test_board_controller_only_changes_reference_solution(self):
         row = next(r.copy() for r in selected("full") if r["id"] == "gen-421-0173")
