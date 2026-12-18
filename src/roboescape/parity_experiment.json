@@ -38,7 +38,7 @@
       }
     ],
     "notes": "The recorded scores predate the robot CLI and verifier changes. Historical adapter snapshot 1175978e53e58b2f876899b9ed7ec293da01a44d and reproduction snapshot 5a90b9b26ae3d3a1977f8da676a9152cf2fe70d1 document that evaluation. Five Basic tasks selected by ascending SHA-256 of the release-relative YAML path. Both sides used the same host Responses controller and offline shell with three RGB views and upstream robot budgets. Protocol hashes and official action logs were cross-checked. Pilot and interrupted trials excluded. The subset does not estimate performance across all 100 levels.",
-    "original_parity_repo": "https://github.com/ZZongzheng0918/RoboEscape/tree/303fd4414c9c117e4386165a6c40b2d95abd2e3b/harbor_parity",
+    "original_parity_repo": "https://github.com/ZZongzheng0918/RoboEscape/tree/1e6e90a1ca69600d5ff7fc653eb49051ef3928c2/harbor_parity",
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/104"
     ],

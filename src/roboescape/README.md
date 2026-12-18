@@ -170,7 +170,7 @@ With the fifth level still unstarted, the offline plan prints only `gen-608-0000
 
 Keep the archive and its pointer with the audit. If a replacement is interrupted too, record the new archive ID against the same slot. Count only the final valid result for that slot in the paired score and retain usage from every attempt in the cost report.
 
-[Adapter PR](https://github.com/harbor-index/adapters/pull/104) · [Dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/367) · [Parity PR](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/364) · [Historical harness](https://github.com/ZZongzheng0918/RoboEscape/tree/5a90b9b26ae3d3a1977f8da676a9152cf2fe70d1/harbor_parity) · [Current reproduction harness](https://github.com/ZZongzheng0918/RoboEscape/tree/303fd4414c9c117e4386165a6c40b2d95abd2e3b/harbor_parity)
+[Adapter PR](https://github.com/harbor-index/adapters/pull/104) · [Dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/367) · [Parity PR](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/364) · [Historical harness](https://github.com/ZZongzheng0918/RoboEscape/tree/5a90b9b26ae3d3a1977f8da676a9152cf2fe70d1/harbor_parity) · [Current reproduction harness](https://github.com/ZZongzheng0918/RoboEscape/tree/1e6e90a1ca69600d5ff7fc653eb49051ef3928c2/harbor_parity)
 
 ## Notes & Caveats
 
