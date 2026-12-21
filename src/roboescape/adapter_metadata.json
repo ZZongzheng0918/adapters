@@ -24,7 +24,7 @@
         "adapted_benchmark_size": 100,
         "parity_benchmark_size": 5,
         "parity_sampling_rate": 0.05,
-        "registry_benchmark_size": null,
+        "registry_benchmark_size": 100,
         "added_agents": [
           "roboescape-responses@0.1.0"
         ],
@@ -35,7 +35,7 @@
           "None"
         ],
         "parity_costs": "$56.86",
-        "notes": "Two paired rounds on five Basic levels selected by ascending SHA-256 of release-relative YAML paths. Estimated cost covers all returned usage across both revisions. The earlier experiments cost USD 34.09. The new evaluation cost USD 22.76, including USD 20.67 for scored trials, USD 1.99 for interruptions and USD 0.10 for installed-agent checks. Twelve requests lack usage across both revisions. Costs exclude those requests. Only the 20 current completed episodes enter the metrics. The reference controller for gen-421-0173 releases the aligned star above the pocket to prevent slippage. This Easy level is outside the parity subset. The upstream simulator and goal check are unchanged."
+        "notes": "The registry count reflects the 100 tasks submitted in harbor-framework/harbor-datasets#367. Registry publication is pending. Two paired rounds on five Basic levels selected by ascending SHA-256 of release-relative YAML paths. Estimated cost covers all returned usage across both revisions. The earlier experiments cost USD 34.09. The new evaluation cost USD 22.76, including USD 20.67 for scored trials, USD 1.99 for interruptions and USD 0.10 for installed-agent checks. Twelve requests lack usage across both revisions. Costs exclude those requests. Only the 20 current completed episodes enter the metrics. The reference controller for gen-421-0173 releases the aligned star above the pocket to prevent slippage. This Easy level is outside the parity subset. The upstream simulator and goal check are unchanged."
       }
     ]
   }
