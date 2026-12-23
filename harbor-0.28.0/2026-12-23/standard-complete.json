@@ -1,0 +1,170 @@
+[
+  {
+    "level": "gen-602-0000",
+    "agent": "claude-code",
+    "version": "2.1.347",
+    "model": "qwen3.5-4b",
+    "api_usd": 0,
+    "start": "2026-12-21T16:01:37.815829Z",
+    "finish": "2026-12-22T03:38:39.253652Z",
+    "diagnostic": false,
+    "gpu": "1",
+    "metrics": {
+      "escape": 0.0,
+      "progress": 0.25,
+      "source": "physics",
+      "robot_calls": 367
+    },
+    "score": 0.0,
+    "tools": {
+      "Bash": 764,
+      "Read": 102,
+      "ToolSearch": 1
+    },
+    "images": 89,
+    "turns": 881,
+    "task_digest": "sha256:85e24d154d8e8eeac2bc1a406e879bd065c1377c4b373b6f4ec63eec2f24295b",
+    "checksums": {
+      "reward.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "metrics.json": "3c404460b86b8b8da4543aca31770f7424535e139e3f5818b0ad24d420ecf02d",
+      "verdict.json": "76f23f105e0f7ffe9ffa82ec48bb65602416439c2c54a72734eb308f1a8a1663",
+      "actions.jsonl": "4a27e413be1ae3d9cf48f8a999a639c97f0ec18089fc7a4a4ae121e6a12438f4"
+    },
+    "result_sha256": "6471fb6557fd13e19d4b0e189696032d3c5c55b11fcbba39fcda5a514185d83b",
+    "session_sha256": "958baa152e60b50c0272717b312293bb509ab9d980f81e8418d982e1cac86c48"
+  },
+  {
+    "level": "gen-631-0000",
+    "agent": "claude-code",
+    "version": "2.1.347",
+    "model": "qwen3.5-4b",
+    "api_usd": 0,
+    "start": "2026-12-22T03:40:47.779930Z",
+    "finish": "2026-12-22T21:16:52.525583Z",
+    "diagnostic": false,
+    "gpu": "1",
+    "metrics": {
+      "escape": 0.0,
+      "progress": 0.0,
+      "source": "physics",
+      "robot_calls": 378
+    },
+    "score": 0.0,
+    "tools": {
+      "Bash": 860,
+      "Read": 564,
+      "Agent": 1
+    },
+    "images": 331,
+    "turns": 1360,
+    "task_digest": "sha256:cb95f329ff80d7a0048cdf765194a180026bbba29efad5a953fb2f8c00f87280",
+    "checksums": {
+      "reward.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "metrics.json": "fffae8372e45c58bbe0b5bdcb77133047e1ba15f095520eecb7c8d97a787c698",
+      "verdict.json": "15739a437e4d1e24378b36f695adbc2a025a34c71bfc5179cddfdc23093fcbd1",
+      "actions.jsonl": "bb016b75ec8c7ac3eec866edaf8979c800e191de6758e25f0959d4e444c0c0ff"
+    },
+    "result_sha256": "51a5a933199ea2806ba94e722fd12964dc11c8cffcd9f761cba413c2afac3349",
+    "session_sha256": "9ec77ccee45f734624a2f1c42e2fecaa8be3e98b5eb3854fdd764a0e878c83fb"
+  },
+  {
+    "level": "gen-632-0000",
+    "agent": "claude-code",
+    "version": "2.1.347",
+    "model": "qwen3.5-4b",
+    "api_usd": 0,
+    "start": "2026-12-22T01:36:54.716925Z",
+    "finish": "2026-12-22T07:11:55.412803Z",
+    "diagnostic": false,
+    "gpu": "2",
+    "metrics": {
+      "escape": 0.0,
+      "progress": 0.0,
+      "source": "physics",
+      "robot_calls": 202
+    },
+    "score": 0.0,
+    "tools": {
+      "Bash": 260,
+      "Read": 69
+    },
+    "images": 61,
+    "turns": 337,
+    "task_digest": "sha256:d738074777f27fe08991d0c5bf0d00592e11e1c9222cf330ed52aa07db7f84bf",
+    "checksums": {
+      "reward.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "metrics.json": "5540948f2d5bcfda00290f21bc0934d20b04e6c520aa5a7ac5dcf48a0fa52dbf",
+      "verdict.json": "c0f73e7cd835b5e88caa02519dbefc45472463d44411014988bde279fa26435d",
+      "actions.jsonl": "0d2df742a384a9f5befb3d30c8c66e8441cbe7ce1904165480a1f9c0921be119"
+    },
+    "result_sha256": "dc56856742bd2368f254716ec23e2f509995b179b47c7918669844fdebd47b1b",
+    "session_sha256": "e9f7cc1e92a689f2950e794cca9bb7822fa412e28cbbc38f71d78090d82cd883"
+  },
+  {
+    "level": "gen-608-0000",
+    "agent": "claude-code",
+    "version": "2.1.347",
+    "model": "qwen3.5-4b",
+    "api_usd": 0,
+    "start": "2026-12-22T09:53:57.885803Z",
+    "finish": "2026-12-23T07:24:12.648046Z",
+    "diagnostic": false,
+    "gpu": "2",
+    "metrics": {
+      "escape": 0.0,
+      "progress": 0.0,
+      "source": "physics",
+      "robot_calls": 330
+    },
+    "score": 0.0,
+    "tools": {
+      "Bash": 674,
+      "ScheduleWakeup": 448,
+      "Read": 128
+    },
+    "images": 91,
+    "turns": 1278,
+    "task_digest": "sha256:ee3876d75eee66f6c88a1ea680f4099c18edce796cd985c8c0c20c560501acec",
+    "checksums": {
+      "reward.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "metrics.json": "445c3c3e8606fa35442c43bff308e00eee709b9b368e77b64583e372ce273f3b",
+      "verdict.json": "30c8fadaa0dfaa7fec4cfa4d1c74b3de7f376b260689a5e61bc767bfd279a859",
+      "actions.jsonl": "eceeedc0e7816c431d6c10396e0c225aa55ebabea10f86972cbe2cae44566ba8"
+    },
+    "result_sha256": "5eb1b89b82e11784b72254b3537e20ab015dcdd89abb93d0a4801cd09bca1363",
+    "session_sha256": "aa82c8c86982f26504dc50ef8dd0d35ff7555087c53540ecfcc058fb3e534538"
+  },
+  {
+    "level": "gen-605-0000",
+    "agent": "claude-code",
+    "version": "2.1.347",
+    "model": "qwen3.5-4b",
+    "api_usd": 0,
+    "start": "2026-12-22T08:14:08.704261Z",
+    "finish": "2026-12-22T09:28:11.992110Z",
+    "diagnostic": false,
+    "gpu": "2",
+    "metrics": {
+      "escape": 0.0,
+      "progress": 0.0,
+      "source": "physics",
+      "robot_calls": 50
+    },
+    "score": 0.0,
+    "tools": {
+      "Bash": 75,
+      "Read": 15
+    },
+    "images": 13,
+    "turns": 92,
+    "task_digest": "sha256:13090b383bfb6ef3dbc1e6d5dad0c642fb66b30079510ad72fdb804892b0121f",
+    "checksums": {
+      "reward.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "metrics.json": "7939b67640549e16ca7cda1efa923d6b3119ec3e42ff437f5730131d18af1bd0",
+      "verdict.json": "651102fe9ffeee8e7138fe5423dedd64cb932d09901092e2631ba0b7669403a2",
+      "actions.jsonl": "3dd86cd322fbe22a1291b189dbf1bb9a31abc18cc68b8a22cdf79583119f26f9"
+    },
+    "result_sha256": "8090ae49581e024eea608805b65f23713d31815a2cb21926c67ca524e25eb694",
+    "session_sha256": "ef5209f2ef15fce8190154251e27464485c56f85043c7153640af6b2d41cc43a"
+  }
+]

@@ -1,0 +1,17 @@
+4.18.0-553.el8_10.x86_64
+KERNEL 4.18.0-553.el8_10.x86_64 3.11.16 (main, Sep 19 2026, 01:05:51) [GCC 12.2.0]
+SCORER 6c7572f45acfdd3edd683a0992f69dcc326124f181404a178deb860a16079030
+native pidfd_open: 38 Function not implemented
+BEGIN idle
+PASS idle reward=0 sealed=idle simulator=alive elapsed=5.289
+BEGIN stale-output
+PASS stale-output reward=0 sealed=idle simulator=alive elapsed=1.384
+BEGIN socket-holder
+user uid 61001; status owner 61001
+PASS socket-holder reward=0 sealed=idle simulator=alive elapsed=1.894
+BEGIN nondumpable
+user uid 61001; status owner 0
+PASS nondumpable reward=0 sealed=idle simulator=alive elapsed=1.838
+SUCCESS 4/4
+TEST_EXIT 0
+[   32.645682] reboot: Power down

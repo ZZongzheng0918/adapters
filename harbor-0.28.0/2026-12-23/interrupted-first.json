@@ -1,0 +1,16 @@
+{
+  "task": "fudancvl/roboescape-gen-602-0000",
+  "started": "2026-12-21T15:40:47.706981Z",
+  "finished": "2026-12-21T15:47:59.236579Z",
+  "exception": "UnknownApiError",
+  "cause": "Offline local model template rejected a nested tool_reference result after ToolSearch.",
+  "valid": false,
+  "provisional_metrics": {
+    "escape": 0.0,
+    "progress": 0.25,
+    "source": "physics",
+    "robot_calls": 1
+  },
+  "trial_sha256": "25a3e4017403200464b7bf757adb2ed7cb091b428a65ced586237627685136fb",
+  "prior_bridge_sha256": "ac07cab03e1821b0d72b4e14aaff58b4fdaf1e3d716ab4a854182dcac21e1a35"
+}

@@ -1,0 +1,39 @@
+{
+  "image": "sha256:df3de2bb769cabe091371aa8974471dfd8c9a3d312bc5324d050649a6f658aae",
+  "service_user": "simulator",
+  "service_uid": 61002,
+  "working_dir": "/workspace",
+  "mode": "0750",
+  "no_compose_user_or_cwd": true,
+  "healthcheck": "passed",
+  "checks": {
+    "player_uid": 61001,
+    "player_cwd": "/workspace",
+    "player_can_write_workspace": true,
+    "player_can_write_solution": false,
+    "controller_present": false,
+    "reference_denied": true,
+    "seal_denied": true,
+    "after": "idle"
+  },
+  "verifier_uid": 0,
+  "metrics": {
+    "escape": 0.0,
+    "source": "idle"
+  },
+  "simulation": false,
+  "sha256": {
+    "instruction.md": "cfafa96cfeabab7638a8bcf8ddd74cfde51d7684895de609cb1ff3a0a142bb71",
+    "tests/test.sh": "ecbdc794605f718bf63895664139958606199c337fc69c819310b1dd31220ada",
+    "tests/score.py": "6c7572f45acfdd3edd683a0992f69dcc326124f181404a178deb860a16079030",
+    "solution/controller.sh": "559ca8695d081edea9941f96f47865d1921b6416d7391978219c74b6d202af76",
+    "solution/solve.sh": "b78fc121bb69b601028980dc06f6bedd716dc2864614b92bffec2f8dd8402a62",
+    "environment/server.py": "a82ecb6358a749fa35c7bdc2740b15404bf986170cd7e537d785fb13beb58b72",
+    "environment/Dockerfile": "0a41f6a87e8f96360acfe16b4dcd88da70d5f8a5a80159e63e65a60c4daf7ba5",
+    "environment/robot.py": "1c4de5c8d8abfe76a0af644777b402e57b296bf417517397c04c7613bf1564a4",
+    "environment/level/gen-602-0000.yaml": "0ab2d14943dcba9ceccbc3bc16f02be9e88117aec2c4d4e3a384ccb4171c8899"
+  },
+  "result_sha256": "3aef51a30a1063c6cc6987d8a7cf9fce845a256807978adf4581a9d9f3c02239",
+  "started_at": "2026-12-21T08:17:17.140840Z",
+  "finished_at": "2026-12-21T08:17:39.306605Z"
+}

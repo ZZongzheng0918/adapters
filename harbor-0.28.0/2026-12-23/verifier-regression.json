@@ -1,0 +1,32 @@
+[
+  {
+    "task": "gen-608-0000",
+    "verifier_python": "3.11.15",
+    "pidfd": false,
+    "fixed": false,
+    "verifier_exit": 1,
+    "reward": null,
+    "permission_failure": true,
+    "score_sha256": "7f6e06e16d96e0dd8cd6396adf21e0f15ef89919aea988e74b2b14fdf395ef7b"
+  },
+  {
+    "task": "gen-608-0000",
+    "verifier_python": "3.11.16",
+    "pidfd": true,
+    "fixed": true,
+    "verifier_exit": 0,
+    "reward": 0,
+    "permission_failure": false,
+    "score_sha256": "7f6e06e16d96e0dd8cd6396adf21e0f15ef89919aea988e74b2b14fdf395ef7b"
+  },
+  {
+    "task": "gen-631-0000",
+    "verifier_python": "3.11.16",
+    "pidfd": true,
+    "fixed": true,
+    "verifier_exit": 0,
+    "reward": 0,
+    "permission_failure": false,
+    "score_sha256": "2867a457fd0925021f0d7632ff47d82c8ca9ab6963f0620aff83cf0110ba8152"
+  }
+]

@@ -1,0 +1,198 @@
+{
+  "setup": {
+    "gen-602-0000": {
+      "healthcheck": "passed",
+      "agent_setup": {
+        "started_at": "2026-12-21T16:01:42.437992Z",
+        "finished_at": "2026-12-21T16:01:42.983532Z"
+      },
+      "agent_execution": {
+        "started_at": "2026-12-21T16:01:42.983985Z",
+        "finished_at": "2026-12-22T03:38:20.191070Z"
+      },
+      "verifier": {
+        "started_at": "2026-12-22T03:38:22.060168Z",
+        "finished_at": "2026-12-22T03:38:23.997750Z"
+      },
+      "image_id": "sha256:3ca3950492db855bea68e72e4bad25fda4e1009a6870db06d194c65edda274b3",
+      "prepared_sha256": "a99863a0e2ff03ee147baf7633909f618e307c1fc788a7d362a77d16e9b183e8",
+      "record_sha256": "45ecb137e3be9e6fda29f43c933842e165e3bec798ce3a3081930a50811cc98c",
+      "harbor_exception_types": [],
+      "harbor_reward_valid": true,
+      "result_events": 1,
+      "reported_turn_counts": [
+        881
+      ],
+      "final_action": "finish",
+      "launch_returncode": 0,
+      "verifier_environment": "cached-python-3.11.15"
+    },
+    "gen-631-0000": {
+      "healthcheck": "passed",
+      "agent_setup": {
+        "started_at": "2026-12-22T03:40:52.572352Z",
+        "finished_at": "2026-12-22T03:40:53.110021Z"
+      },
+      "agent_execution": {
+        "started_at": "2026-12-22T03:40:53.110456Z",
+        "finished_at": "2026-12-22T21:16:31.040106Z"
+      },
+      "verifier": {
+        "started_at": "2026-12-22T21:16:34.540567Z",
+        "finished_at": "2026-12-22T21:16:36.485099Z"
+      },
+      "image_id": "sha256:0f0b351e783dce724455f7824fa4e19c0a937e4ae47a1121f9d2aa73d561a761",
+      "prepared_sha256": "7de67006a117383196fab71047ed05f87b82cdaaa91bd3225a942cdbedf49c3a",
+      "record_sha256": "96277818cf6289db41b9abaf841a5afe8715b85fd0c2fbf4baaa39b221bc3ff9",
+      "harbor_exception_types": [],
+      "harbor_reward_valid": true,
+      "result_events": 1,
+      "reported_turn_counts": [
+        1360
+      ],
+      "final_action": "finish",
+      "launch_returncode": 0,
+      "verifier_environment": "cached-python-3.11.15"
+    },
+    "gen-632-0000": {
+      "healthcheck": "passed",
+      "agent_setup": {
+        "started_at": "2026-12-22T01:36:59.505019Z",
+        "finished_at": "2026-12-22T01:37:00.027391Z"
+      },
+      "agent_execution": {
+        "started_at": "2026-12-22T01:37:00.028111Z",
+        "finished_at": "2026-12-22T07:11:35.433270Z"
+      },
+      "verifier": {
+        "started_at": "2026-12-22T07:11:37.155404Z",
+        "finished_at": "2026-12-22T07:11:39.745813Z"
+      },
+      "image_id": "sha256:809f2bfc3862aa658d8427e69098032b88cd5c89b3212d71d74d94d40b814ca0",
+      "prepared_sha256": "79e89b61b541cc477c841b6ce79602d5e8aa2fa78de76c4d8ab77d5f08170898",
+      "record_sha256": "a21f0e660b002d022492256ff1f8d11286483b9b4b171911df6807999ff4c602",
+      "harbor_exception_types": [],
+      "harbor_reward_valid": true,
+      "result_events": 1,
+      "reported_turn_counts": [
+        337
+      ],
+      "final_action": "finish",
+      "launch_returncode": 0,
+      "verifier_environment": "cached-python-3.11.15"
+    },
+    "gen-608-0000": {
+      "healthcheck": "passed",
+      "agent_setup": {
+        "started_at": "2026-12-22T09:54:02.475778Z",
+        "finished_at": "2026-12-22T09:54:03.033379Z"
+      },
+      "agent_execution": {
+        "started_at": "2026-12-22T09:54:03.033887Z",
+        "finished_at": "2026-12-23T07:23:53.065012Z"
+      },
+      "verifier": {
+        "started_at": "2026-12-23T07:23:55.019280Z",
+        "finished_at": "2026-12-23T07:23:57.531891Z"
+      },
+      "image_id": "sha256:6bfc087bbcf8d716e67d0a560c5a1d5f88dfa7b34218b30f3bf416276dfec346",
+      "prepared_sha256": "e4d96d9ded690e7f771f67bec467aa3c3c3a825dad7f5d8ee379a3ba5a2342ec",
+      "record_sha256": null,
+      "harbor_exception_types": [],
+      "harbor_reward_valid": true,
+      "result_events": 12,
+      "reported_turn_counts": [
+        811,
+        4,
+        2,
+        134,
+        3,
+        3,
+        3,
+        3,
+        149,
+        2,
+        163,
+        1
+      ],
+      "final_action": "finish",
+      "launch_returncode": 0,
+      "verifier_environment": "image-python-3.11.16"
+    },
+    "gen-605-0000": {
+      "healthcheck": "passed",
+      "agent_setup": {
+        "started_at": "2026-12-22T08:14:13.332005Z",
+        "finished_at": "2026-12-22T08:14:13.905164Z"
+      },
+      "agent_execution": {
+        "started_at": "2026-12-22T08:14:13.905685Z",
+        "finished_at": "2026-12-22T09:27:54.504563Z"
+      },
+      "verifier": {
+        "started_at": "2026-12-22T09:27:55.577233Z",
+        "finished_at": "2026-12-22T09:27:57.285511Z"
+      },
+      "image_id": "sha256:ba2051407736177a0c5172f0d3836b5693bfa02e09fc399bb4790821b7bf0fea",
+      "prepared_sha256": "b79b2d7c0f10436b2c07d3abc8d6990572a850908fe7d4b4784e8378d33b45c7",
+      "record_sha256": "8ed7ca7db4f088e087fee26abf1e7f7c173bd8e02e1ecb443a57c007c18b365e",
+      "harbor_exception_types": [],
+      "harbor_reward_valid": true,
+      "result_events": 1,
+      "reported_turn_counts": [
+        92
+      ],
+      "final_action": "finish",
+      "launch_returncode": 0,
+      "verifier_environment": "cached-python-3.11.15"
+    }
+  },
+  "interruptions": [
+    {
+      "task": "gen-608-0000",
+      "valid": false,
+      "reward": null,
+      "exception": "RewardFileNotFoundError",
+      "reason": "The cached simulation Python could not start the cleanup helper as the player.",
+      "started": "2026-12-22T01:36:54.799365Z",
+      "finished": "2026-12-22T09:01:37.816211Z",
+      "result_sha256": "41786de42de5a166fa030080c82ae6e89f6e32868ec5c80786bd90f08bf4300f",
+      "verifier_output_sha256": "c8e59f459f42b6bd6634552e445360784042ec87663cd4bbe2fd225ca9aeb64a"
+    }
+  ],
+  "agent_sha256": "4e4eea994ca6eb684ac161b897e1871aa286d900b57cd7a0a813c96cdc394fb9",
+  "bridge_sha256": "f6176307b418527ffa0f361111bb40da541608dcf9a5570c5f1614e908815e41",
+  "model": {
+    "image": "sha256:9b4f0d5c27fb14b2f58dd14ac1fe8b6fb27fd108607497f2ef9fbc41a9414467",
+    "engine_sha256": "2109f6b8be16ef391815e322b7f58ac5126ea3823f67f6d0ee6c3af9c68043e2",
+    "args": [
+      "-m",
+      "/model.gguf",
+      "--mmproj",
+      "/projector.gguf",
+      "--alias",
+      "qwen3.5-4b",
+      "--offline",
+      "--host",
+      "/ipc/llama.sock",
+      "--no-webui",
+      "-ngl",
+      "0",
+      "--jinja",
+      "--reasoning",
+      "off",
+      "-t",
+      "10",
+      "-tb",
+      "12",
+      "-c",
+      "65536",
+      "-np",
+      "1",
+      "--chat-template-kwargs",
+      "{\"enable_thinking\":false}"
+    ]
+  },
+  "harness_sha256": "e0bd342c4c526e1477e8d981eb3f856811a513615ec2a27d97d1ad231c8123c8",
+  "summary_sha256": null
+}

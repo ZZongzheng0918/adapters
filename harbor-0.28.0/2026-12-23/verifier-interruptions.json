@@ -1,0 +1,13 @@
+[
+  {
+    "task": "gen-608-0000",
+    "valid": false,
+    "reward": null,
+    "exception": "RewardFileNotFoundError",
+    "reason": "The cached simulation Python could not start the cleanup helper as the player.",
+    "started": "2026-12-22T01:36:54.799365Z",
+    "finished": "2026-12-22T09:01:37.816211Z",
+    "result_sha256": "41786de42de5a166fa030080c82ae6e89f6e32868ec5c80786bd90f08bf4300f",
+    "verifier_output_sha256": "c8e59f459f42b6bd6634552e445360784042ec87663cd4bbe2fd225ca9aeb64a"
+  }
+]

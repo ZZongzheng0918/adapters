@@ -1,0 +1,7 @@
+{
+  "before": 500,
+  "after": 200,
+  "tool_reference_fields_preserved": true,
+  "image_bytes_unchanged": true,
+  "bridge_sha256": "f6176307b418527ffa0f361111bb40da541608dcf9a5570c5f1614e908815e41"
+}

@@ -1,0 +1,17 @@
+4.18.0-553.el8_10.x86_64
+KERNEL 4.18.0-553.el8_10.x86_64 3.11.15 (main, May  4 2026, 21:12:26) [Clang 22.1.3 ]
+SCORER 6c7572f45acfdd3edd683a0992f69dcc326124f181404a178deb860a16079030
+native Python build without pidfd methods
+BEGIN idle
+PASS idle reward=0 sealed=idle simulator=alive elapsed=4.985
+BEGIN stale-output
+PASS stale-output reward=0 sealed=idle simulator=alive elapsed=1.384
+BEGIN socket-holder
+user uid 61001; status owner 61001
+PASS socket-holder reward=0 sealed=idle simulator=alive elapsed=1.684
+BEGIN nondumpable
+user uid 61001; status owner 0
+PASS nondumpable reward=0 sealed=idle simulator=alive elapsed=1.686
+SUCCESS 4/4
+TEST_EXIT 0
+[   31.266577] reboot: Power down
