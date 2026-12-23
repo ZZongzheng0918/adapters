@@ -15,7 +15,7 @@
           "antigravity"
         ],
         "adaptable": true,
-        "notes": "FudanCVL/RoboEscape release 09e972677244e83b437f7c4c903a3b011c831b60. Each of five difficulty tiers contains 20 levels. The supported agents are upstream harness names. Both parity arms used the shared Responses controller. A separate Harbor integration check used Codex CLI 0.177.3."
+        "notes": "FudanCVL/RoboEscape release 09e972677244e83b437f7c4c903a3b011c831b60. Each of five difficulty tiers contains 20 levels. The supported agents are unversioned upstream harness names. The separate installed-agent checks used Codex CLI 0.177.3 and Claude Code 2.1.347. Both parity arms used the shared Responses controller."
       }
     ],
     "harbor_adapter": [
