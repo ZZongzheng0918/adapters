@@ -401,6 +401,58 @@ class AdapterTests(unittest.TestCase):
         game.session.close.assert_called_once()
         game.set_status.assert_called_once_with("finished")
 
+    def running_service(self):
+        server = self.load_template("environment/server.py")
+        episode = server["Episode"]
+        self.enterContext(
+            patch.dict(episode.set_status.__globals__, RUN=self.root, PUBLIC=self.root)
+        )
+        game = episode.__new__(episode)
+        game.mode = "play"
+        game.requests = 0
+        game.phase = "ready"
+        game.session = Mock(calls=0)
+        validator = Mock()
+        validator.iter_errors.side_effect = lambda _: iter(())
+        game.validators = dict.fromkeys(("base", "observe", "finish"), validator)
+        return game, server["Handler"]
+
+    def test_control_error_still_allows_sealing(self):
+        game, _ = self.running_service()
+        args = {"linear": 0.1, "lateral": 0, "angular": 0, "seconds": 1}
+        contact = {"control_error": "Base stopped on contact."}
+
+        def execute(tool, arguments):
+            game.session.calls += 1
+            return contact if tool == "base" else {"finished": True}
+
+        game.session.execute.side_effect = execute
+        self.assertEqual(game.play("base", args), contact)
+        self.assertEqual((game.phase, game.requests), ("ready", 1))
+        self.assertEqual(game.seal(), {"sealed": True})
+        game.session.execute.assert_called_with("finish", {})
+        self.assertEqual(game.phase, "sealed")
+        self.assertEqual(
+            json.loads((self.root / "sealed.json").read_bytes()),
+            {"mode": "play", "requests": 2, "calls": 2},
+        )
+
+    def test_execute_failure_prevents_sealing(self):
+        game, handler = self.running_service()
+        game.session.execute.side_effect = OSError(errno.ENOSPC, "action log full")
+        request = Mock()
+        request.server.game = game
+        request.connection.recv.return_value = b'{"tool":"observe","arguments":{}}\n'
+        with patch("traceback.print_exc"):
+            handler.handle(request)
+        game.session.execute.assert_called_once_with("observe", {})
+        request.send.assert_called_once_with({"error": "Simulator failure"})
+        self.assertEqual(game.phase, "failed")
+        with self.assertRaisesRegex(RuntimeError, "Incomplete simulator execution"):
+            game.seal()
+        self.assertFalse((self.root / "sealed.json").exists())
+        game.session.close.assert_not_called()
+
     def test_paired_controller_uses_task_client(self):
         # Use an in-memory stand-in so the generator tests need neither Harbor nor a GPU.
         with patch.dict(
